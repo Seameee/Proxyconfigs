@@ -9,25 +9,21 @@
   "process": [
     {
       "type": "Script Operator",
-      "args": {
-        "content": "https://raw.githubusercontent.com/Seameee/Proxyconfigs/refs/heads/main/configs/mihomo/mihomo.yaml",
-        "mode": "link",
-        "arguments": {}
-      },
       "customName": "拉取 mihomo.yaml",
-      "disabled": false
+      "disabled": false,
+      "args": {
+        "mode": "link",
+        "content": "https://raw.githubusercontent.com/Seameee/Proxyconfigs/refs/heads/main/configs/mihomo/mihomo.yaml"
+      }
     },
     {
       "type": "Script Operator",
+      "customName": "注入 provider + 中继/落地组",
+      "disabled": false,
       "args": {
-        "content": "https://raw.githubusercontent.com/Seameee/Proxyconfigs/refs/heads/main/substore/scripts/config/inject-provider.js",
         "mode": "link",
-        "arguments": {
-          "groups": "[{\"name\":\"中继选择\",\"type\":\"url-test\"},{\"name\":\"落地选择\",\"type\":\"fallback\"}]"
-        }
-      },
-      "customName": "注入 provider + 中继/落地组（provider_url 需自己填）",
-      "disabled": false
+        "content": "https://raw.githubusercontent.com/Seameee/Proxyconfigs/refs/heads/main/substore/scripts/config/inject-provider.js#groups=%5B%7B%22name%22%3A%22%E4%B8%AD%E7%BB%A7%E9%80%89%E6%8B%A9%22%2C%22type%22%3A%22url-test%22%7D%2C%7B%22name%22%3A%22%E8%90%BD%E5%9C%B0%E9%80%89%E6%8B%A9%22%2C%22type%22%3A%22fallback%22%7D%5D&provider_url=<REPLACE_WITH_URLENCODED_SHARE_URL>"
+      }
     }
   ],
   "type": "mihomoProfile",

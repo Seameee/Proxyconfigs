@@ -102,7 +102,12 @@ sing-box 侧 `format` 必须是 `binary`。`release` 分支是生成物，**不�
 ### mihomo / sing-box 托管配置
 
 Sub-Store →「文件」→ 左上角 ➕ → 导入本地配置 → 选 `substore/templates/mihomo.file.json`
-或 `sing-box.file.json`，然后把模板里 `inject-provider.js` 的 `provider_url` 填成自己的订阅链接。
+或 `sing-box.file.json`。
+
+`mihomo.file.json` 导入后要把第二个脚本操作的 URL 里
+`<REPLACE_WITH_URLENCODED_SHARE_URL>` 换成自己订阅链接的 `encodeURIComponent` 结果
+（Sub-Store 的 link 模式只读 URL `#` 后的参数，`arguments` 面板对 link 模式无效）。
+`sing-box.file.json` 里的组合订阅名默认是 `personalsub`，不是你自己的名字就改 `name=`。
 
 ### 组合订阅模板
 

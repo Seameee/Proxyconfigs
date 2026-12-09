@@ -4,7 +4,10 @@
 线上脚本仍走 `/api/file/<name>`，改完手动同步回去。`templates/` 下的 JSON 可以直接
 在 Sub-Store 里「导入本地配置」。
 
-> 所有 `$arguments` 都在 Sub-Store 的「脚本操作」面板里填，值是字符串。
+> ⚠️ **Sub-Store 的 `link` 模式只读脚本 URL `#` 后面的参数**（源码 `loadScriptItem`），
+> 面板里那个 `arguments` 对象对 link 模式**是无效的**。所以本仓库模板的参数都放在
+> `#groups=...&provider_url=...` 这种 hash 里；`mode: script` 才用 `arguments` 对象。
+> 参数值里如果带 `?`、`&`、中文，必须 `encodeURIComponent` 之后再拼进 hash。
 
 ## scripts/naming —— 节点重命名
 
@@ -51,7 +54,7 @@
 
 | 文件 | 用途 |
 |---|---|
-| `mihomo.file.json` | 「文件」→ 导入，生成 mihomoConfig：先拉取仓库的 `configs/mihomo/mihomo.yaml`，再用 `inject-provider.js` 注入 provider（`provider_url` 自己填） |
+| `mihomo.file.json` | 「文件」→ 导入，生成 mihomoConfig：先拉取仓库的 `configs/mihomo/mihomo.yaml`，再用 `inject-provider.js` 注入 provider。**导入后把第二步 URL 里的 `<REPLACE_WITH_URLENCODED_SHARE_URL>` 换成你自己订阅链接的 `encodeURIComponent` 结果** |
 | `sing-box.file.json` | 「文件」→ 导入，基准配置是仓库的 `configs/sing-box/config.json`，脚本操作用 xream `template.js` 按分组把节点灌进对应 outbound |
 | `collection.json` | 「订阅」→ 导入本地配置，生成组合订阅模板（14 步处理链） |
 
