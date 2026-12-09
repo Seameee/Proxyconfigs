@@ -27,7 +27,7 @@
     }
   ],
   "type": "mihomoProfile",
-  "content": "// 由下方 Script Operator 从仓库 configs/mihomo/mihomo.yaml 拉取\n",
+  "content": "",
   "download": true,
   "display-name": "",
   "ignoreFailedRemoteFile": false,

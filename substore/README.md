@@ -54,7 +54,7 @@
 
 | 文件 | 用途 |
 |---|---|
-| `mihomo.file.json` | 「文件」→ 导入，生成 mihomoConfig：先拉取仓库的 `configs/mihomo/mihomo.yaml`，再用 `inject-provider.js` 注入 provider。**导入后把第二步 URL 里的 `<REPLACE_WITH_URLENCODED_SHARE_URL>` 换成你自己订阅链接的 `encodeURIComponent` 结果** |
+| `mihomo.file.json` | 「文件」→ 导入，生成 mihomoConfig：先拉取仓库的 `configs/mihomo/mihomo.yaml`，再用 `inject-provider.js` 注入 provider。**导入后把第二步 URL 里的 `<REPLACE_WITH_URLENCODED_SHARE_URL>` 换成你自己订阅链接的 `encodeURIComponent` 结果**。注意 `content` 必须留空：link 模式拉到的 YAML 是作为 patch 深合并到 `content` 上的，`content` 里写了非空字符串（哪怕是注释）会解析失败 |
 | `sing-box.file.json` | 「文件」→ 导入，基准配置是仓库的 `configs/sing-box/config.json`，脚本操作用 xream `template.js` 按分组把节点灌进对应 outbound |
 | `collection.json` | 「订阅」→ 导入本地配置，生成组合订阅模板（14 步处理链） |
 
