@@ -170,7 +170,7 @@ rule-providers:
     behavior: domain
     format: mrs
     interval: 43200
-    proxy: 节点选择
+    proxy: DIRECT
     url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/ads.mrs
     path: ./rule_set/ads.mrs
   ai:
@@ -178,7 +178,7 @@ rule-providers:
     behavior: domain
     format: mrs
     interval: 43200
-    proxy: 节点选择
+    proxy: DIRECT
     url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/ai.mrs
     path: ./rule_set/ai.mrs
   apple-cn:
@@ -186,7 +186,7 @@ rule-providers:
     behavior: domain
     format: mrs
     interval: 43200
-    proxy: 节点选择
+    proxy: DIRECT
     url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/apple-cn.mrs
     path: ./rule_set/apple-cn.mrs
   category-speedtest:
@@ -194,7 +194,7 @@ rule-providers:
     behavior: domain
     format: mrs
     interval: 43200
-    proxy: 节点选择
+    proxy: DIRECT
     url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/category-speedtest.mrs
     path: ./rule_set/category-speedtest.mrs
   cn:
@@ -202,7 +202,7 @@ rule-providers:
     behavior: domain
     format: mrs
     interval: 43200
-    proxy: 节点选择
+    proxy: DIRECT
     url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/cn.mrs
     path: ./rule_set/cn.mrs
   download_domainset:
@@ -210,7 +210,7 @@ rule-providers:
     behavior: domain
     format: mrs
     interval: 43200
-    proxy: 节点选择
+    proxy: DIRECT
     url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/download.mrs
     path: ./rule_set/download.mrs
   fakeip-filter:
@@ -218,7 +218,7 @@ rule-providers:
     behavior: domain
     format: mrs
     interval: 43200
-    proxy: 节点选择
+    proxy: DIRECT
     url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/fakeip-filter.mrs
     path: ./rule_set/fakeip-filter.mrs
   google:
@@ -226,7 +226,7 @@ rule-providers:
     behavior: domain
     format: mrs
     interval: 43200
-    proxy: 节点选择
+    proxy: DIRECT
     url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/google.mrs
     path: ./rule_set/google.mrs
   media:
@@ -234,7 +234,7 @@ rule-providers:
     behavior: domain
     format: mrs
     interval: 43200
-    proxy: 节点选择
+    proxy: DIRECT
     url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/media.mrs
     path: ./rule_set/media.mrs
   microsoft-cn:
@@ -242,7 +242,7 @@ rule-providers:
     behavior: domain
     format: mrs
     interval: 43200
-    proxy: 节点选择
+    proxy: DIRECT
     url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/microsoft-cn.mrs
     path: ./rule_set/microsoft-cn.mrs
   nodeseek:
@@ -250,7 +250,7 @@ rule-providers:
     behavior: domain
     format: mrs
     interval: 43200
-    proxy: 节点选择
+    proxy: DIRECT
     url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/nodeseek.mrs
     path: ./rule_set/nodeseek.mrs
   private:
@@ -258,7 +258,7 @@ rule-providers:
     behavior: domain
     format: mrs
     interval: 43200
-    proxy: 节点选择
+    proxy: DIRECT
     url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/private.mrs
     path: ./rule_set/private.mrs
   proxy:
@@ -266,7 +266,7 @@ rule-providers:
     behavior: domain
     format: mrs
     interval: 43200
-    proxy: 节点选择
+    proxy: DIRECT
     url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/proxy.mrs
     path: ./rule_set/proxy.mrs
   telegram:
@@ -274,7 +274,7 @@ rule-providers:
     behavior: domain
     format: mrs
     interval: 43200
-    proxy: 节点选择
+    proxy: DIRECT
     url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/telegram.mrs
     path: ./rule_set/telegram.mrs
   trackerslist:
@@ -282,7 +282,7 @@ rule-providers:
     behavior: domain
     format: mrs
     interval: 43200
-    proxy: 节点选择
+    proxy: DIRECT
     url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/trackerslist.mrs
     path: ./rule_set/trackerslist.mrs
   emby:
@@ -290,7 +290,7 @@ rule-providers:
     behavior: domain
     format: mrs
     interval: 43200
-    proxy: 节点选择
+    proxy: DIRECT
     url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/emby.mrs
     path: ./rule_set/emby.mrs
   cnip:
@@ -298,7 +298,7 @@ rule-providers:
     behavior: ipcidr
     format: mrs
     interval: 43200
-    proxy: 节点选择
+    proxy: DIRECT
     url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/ip/cnip.mrs
     path: ./rule_set/cnip.mrs
   download_ip:
@@ -306,7 +306,7 @@ rule-providers:
     behavior: ipcidr
     format: mrs
     interval: 43200
-    proxy: 节点选择
+    proxy: DIRECT
     url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/ip/download.mrs
     path: ./rule_set/download.mrs
   googleip:
@@ -314,7 +314,7 @@ rule-providers:
     behavior: ipcidr
     format: mrs
     interval: 43200
-    proxy: 节点选择
+    proxy: DIRECT
     url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/ip/google.mrs
     path: ./rule_set/google.mrs
   mediaip:
@@ -322,7 +322,7 @@ rule-providers:
     behavior: ipcidr
     format: mrs
     interval: 43200
-    proxy: 节点选择
+    proxy: DIRECT
     url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/ip/netflixip.mrs
     path: ./rule_set/netflixip.mrs
   privateip:
@@ -330,7 +330,7 @@ rule-providers:
     behavior: ipcidr
     format: mrs
     interval: 43200
-    proxy: 节点选择
+    proxy: DIRECT
     url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/ip/privateip.mrs
     path: ./rule_set/privateip.mrs
   telegramip:
@@ -338,7 +338,7 @@ rule-providers:
     behavior: ipcidr
     format: mrs
     interval: 43200
-    proxy: 节点选择
+    proxy: DIRECT
     url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/ip/telegramip.mrs
     path: ./rule_set/telegramip.mrs
 rules:
