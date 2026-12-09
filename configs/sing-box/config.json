@@ -82,16 +82,12 @@
     {
       "type": "selector",
       "tag": "手动选择",
-      "outbounds": [
-        "direct"
-      ]
+      "outbounds": []
     },
     {
       "type": "urltest",
       "tag": "常用节点",
-      "outbounds": [
-        "direct"
-      ],
+      "outbounds": [],
       "url": "https://cp.cloudflare.com/generate_204",
       "interval": "5m",
       "tolerance": 30
@@ -115,9 +111,7 @@
     {
       "type": "urltest",
       "tag": "省流选择",
-      "outbounds": [
-        "direct"
-      ],
+      "outbounds": [],
       "url": "https://cp.cloudflare.com/generate_204",
       "interval": "5m",
       "tolerance": 30
@@ -125,9 +119,7 @@
     {
       "type": "urltest",
       "tag": "高级选择",
-      "outbounds": [
-        "direct"
-      ],
+      "outbounds": [],
       "url": "https://cp.cloudflare.com/generate_204",
       "interval": "5m",
       "tolerance": 30
@@ -135,9 +127,7 @@
     {
       "type": "urltest",
       "tag": "中继选择",
-      "outbounds": [
-        "direct"
-      ],
+      "outbounds": [],
       "url": "https://cp.cloudflare.com/generate_204",
       "interval": "5m",
       "tolerance": 30
@@ -145,9 +135,7 @@
     {
       "type": "urltest",
       "tag": "落地选择",
-      "outbounds": [
-        "direct"
-      ],
+      "outbounds": [],
       "url": "https://cp.cloudflare.com/generate_204",
       "interval": "5m",
       "tolerance": 30
@@ -155,9 +143,7 @@
     {
       "type": "urltest",
       "tag": "节点轮询",
-      "outbounds": [
-        "direct"
-      ],
+      "outbounds": [],
       "url": "https://cp.cloudflare.com/generate_204",
       "interval": "5m",
       "tolerance": 30
@@ -335,9 +321,7 @@
     {
       "type": "urltest",
       "tag": "香港节点",
-      "outbounds": [
-        "direct"
-      ],
+      "outbounds": [],
       "url": "https://cp.cloudflare.com/generate_204",
       "interval": "5m",
       "tolerance": 30
@@ -345,9 +329,7 @@
     {
       "type": "urltest",
       "tag": "日本节点",
-      "outbounds": [
-        "direct"
-      ],
+      "outbounds": [],
       "url": "https://cp.cloudflare.com/generate_204",
       "interval": "5m",
       "tolerance": 30
@@ -355,9 +337,7 @@
     {
       "type": "urltest",
       "tag": "韩国节点",
-      "outbounds": [
-        "direct"
-      ],
+      "outbounds": [],
       "url": "https://cp.cloudflare.com/generate_204",
       "interval": "5m",
       "tolerance": 30
@@ -365,9 +345,7 @@
     {
       "type": "urltest",
       "tag": "狮城节点",
-      "outbounds": [
-        "direct"
-      ],
+      "outbounds": [],
       "url": "https://cp.cloudflare.com/generate_204",
       "interval": "5m",
       "tolerance": 30
@@ -375,9 +353,7 @@
     {
       "type": "urltest",
       "tag": "美国节点",
-      "outbounds": [
-        "direct"
-      ],
+      "outbounds": [],
       "url": "https://cp.cloudflare.com/generate_204",
       "interval": "5m",
       "tolerance": 30
@@ -385,9 +361,7 @@
     {
       "type": "urltest",
       "tag": "英国节点",
-      "outbounds": [
-        "direct"
-      ],
+      "outbounds": [],
       "url": "https://cp.cloudflare.com/generate_204",
       "interval": "5m",
       "tolerance": 30
@@ -395,9 +369,7 @@
     {
       "type": "urltest",
       "tag": "法国节点",
-      "outbounds": [
-        "direct"
-      ],
+      "outbounds": [],
       "url": "https://cp.cloudflare.com/generate_204",
       "interval": "5m",
       "tolerance": 30
@@ -405,9 +377,7 @@
     {
       "type": "urltest",
       "tag": "德国节点",
-      "outbounds": [
-        "direct"
-      ],
+      "outbounds": [],
       "url": "https://cp.cloudflare.com/generate_204",
       "interval": "5m",
       "tolerance": 30
@@ -415,9 +385,7 @@
     {
       "type": "urltest",
       "tag": "台湾节点",
-      "outbounds": [
-        "direct"
-      ],
+      "outbounds": [],
       "url": "https://cp.cloudflare.com/generate_204",
       "interval": "5m",
       "tolerance": 30

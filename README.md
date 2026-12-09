@@ -55,7 +55,7 @@
 |---|---|---|
 | `configs/mihomo/mihomo.yaml` | 标准 mihomo 主配置 | 在用 |
 | `configs/mihomo/mihomo-smart.yaml` | LightGBM smart 内核版，仅组类型/lgbm 不同 | 在用 |
-| `configs/sing-box/config.json` | sing-box 配置，规则用本仓库 srs | 在用 |
+| `configs/sing-box/config.json` | sing-box 配置模板（规则用本仓库 srs）。**必须经 Sub-Store 的 `template.js` 注入节点后才可用**：分组里 `outbounds` 为空是故意的，直接拿去过 `sing-box check` 会报 `missing tags` | 在用 |
 | `configs/shadowrocket/Shadowrocket.conf` | Shadowrocket 配置，`update-url` 指本仓库 | 在用 |
 | `substore/templates/mihomo.file.json` | Sub-Store 文件模板：拉 mihomo.yaml + 注入 provider | 在用 |
 | `substore/templates/sing-box.file.json` | Sub-Store 文件模板：以 config.json 为基准注入节点 | 在用 |
