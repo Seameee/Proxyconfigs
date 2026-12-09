@@ -613,7 +613,7 @@
         "tag": "mediaip",
         "type": "remote",
         "format": "binary",
-        "url": "https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/ip/netflixip.srs",
+        "url": "https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/ip/mediaip.srs",
         "download_detour": "direct",
         "update_interval": "12h"
       },

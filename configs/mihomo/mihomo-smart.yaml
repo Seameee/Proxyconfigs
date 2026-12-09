@@ -331,8 +331,8 @@ rule-providers:
     format: mrs
     interval: 43200
     proxy: DIRECT
-    url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/ip/netflixip.mrs
-    path: ./rule_set/netflixip.mrs
+    url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/ip/mediaip.mrs
+    path: ./rule_set/mediaip.mrs
   privateip:
     type: http
     behavior: ipcidr

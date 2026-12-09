@@ -12,6 +12,7 @@
                                                比 geo 分支多 18 条 Telegram 域名）
   QuixoticHeart/rule-set@ruleset           —— meta/{domain,ipcidr}/{google,googlefcm}.list（两份合并成 google 一条）
   MetaCubeX/meta-rules-dat@meta            —— geo/geosite/nodeseek.list、geo/geosite/category-speedtest.list
+                                               geo/geoip/netflix.list（mediaip 合并源之一）
 """
 
 import argparse
@@ -27,6 +28,7 @@ R666 = 'https://raw.githubusercontent.com/666OS/rules/geo'
 R666_REL = 'https://raw.githubusercontent.com/666OS/rules/release'
 QH = 'https://raw.githubusercontent.com/QuixoticHeart/rule-set/ruleset/meta'
 META = 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite'
+META_GEOIP = 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip'
 
 DOMAIN_SOURCES = [
     ('ads', f'{DUSTIN}/ads.list'),
@@ -49,7 +51,17 @@ DOMAIN_SOURCES = [
 IP_SOURCES = [
     ('cnip', f'{DUSTIN}/cnip.list'),
     ('google', [f'{QH}/ipcidr/google.list', f'{QH}/ipcidr/googlefcm.list']),
-    ('netflixip', f'{DUSTIN}/netflixip.list'),
+    # 流媒体 IP：多个来源合并（Netflix 各家覆盖不同 + YouTube/Spotify/Twitch/DMM）
+    ('mediaip', [
+        f'{QH}/ipcidr/netflix.list',
+        f'{R666}/ip/netflix.txt',
+        f'{DUSTIN}/netflixip.list',
+        f'{META_GEOIP}/netflix.list',
+        f'{QH}/ipcidr/youtube.list',
+        f'{QH}/ipcidr/spotify.list',
+        f'{QH}/ipcidr/twitch.list',
+        f'{QH}/ipcidr/dmm.list',
+    ]),
     ('privateip', f'{DUSTIN}/privateip.list'),
     ('telegramip', f'{DUSTIN}/telegramip.list'),
 ]
