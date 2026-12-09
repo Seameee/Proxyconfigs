@@ -1,0 +1,687 @@
+{
+  "log": {
+    "level": "info",
+    "timestamp": true
+  },
+  "dns": {
+    "servers": [
+      {
+        "tag": "proxy-dns",
+        "type": "https",
+        "server": "1.1.1.1"
+      },
+      {
+        "tag": "proxy-dns-alt",
+        "type": "https",
+        "server": "8.8.8.8"
+      },
+      {
+        "tag": "cn-dns",
+        "type": "https",
+        "server": "223.5.5.5"
+      },
+      {
+        "tag": "cn-dns-alt",
+        "type": "https",
+        "server": "doh.pub",
+        "domain_resolver": "cn-dns"
+      }
+    ],
+    "rules": [
+      {
+        "rule_set": [
+          "cn",
+          "private"
+        ],
+        "server": "cn-dns"
+      },
+      {
+        "rule_set": "ads",
+        "action": "predefined"
+      }
+    ],
+    "final": "proxy-dns",
+    "strategy": "prefer_ipv4"
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "tag": "tun-in",
+      "address": [
+        "172.19.0.1/30"
+      ],
+      "mtu": 1500,
+      "auto_route": true,
+      "strict_route": true,
+      "stack": "mixed"
+    },
+    {
+      "type": "mixed",
+      "tag": "mixed-in",
+      "listen": "127.0.0.1",
+      "listen_port": 7897
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "selector",
+      "tag": "节点选择",
+      "outbounds": [
+        "常用节点",
+        "自动选择",
+        "手动选择",
+        "省流选择",
+        "高级选择",
+        "中继选择",
+        "落地选择",
+        "节点轮询",
+        "direct"
+      ],
+      "default": "自动选择"
+    },
+    {
+      "type": "selector",
+      "tag": "手动选择",
+      "outbounds": [
+        "direct"
+      ]
+    },
+    {
+      "type": "urltest",
+      "tag": "常用节点",
+      "outbounds": [
+        "direct"
+      ],
+      "url": "https://cp.cloudflare.com/generate_204",
+      "interval": "5m",
+      "tolerance": 30
+    },
+    {
+      "type": "selector",
+      "tag": "自动选择",
+      "outbounds": [
+        "香港节点",
+        "日本节点",
+        "韩国节点",
+        "狮城节点",
+        "美国节点",
+        "英国节点",
+        "法国节点",
+        "德国节点",
+        "台湾节点"
+      ],
+      "default": "香港节点"
+    },
+    {
+      "type": "urltest",
+      "tag": "省流选择",
+      "outbounds": [
+        "direct"
+      ],
+      "url": "https://cp.cloudflare.com/generate_204",
+      "interval": "5m",
+      "tolerance": 30
+    },
+    {
+      "type": "urltest",
+      "tag": "高级选择",
+      "outbounds": [
+        "direct"
+      ],
+      "url": "https://cp.cloudflare.com/generate_204",
+      "interval": "5m",
+      "tolerance": 30
+    },
+    {
+      "type": "urltest",
+      "tag": "中继选择",
+      "outbounds": [
+        "direct"
+      ],
+      "url": "https://cp.cloudflare.com/generate_204",
+      "interval": "5m",
+      "tolerance": 30
+    },
+    {
+      "type": "urltest",
+      "tag": "落地选择",
+      "outbounds": [
+        "direct"
+      ],
+      "url": "https://cp.cloudflare.com/generate_204",
+      "interval": "5m",
+      "tolerance": 30
+    },
+    {
+      "type": "urltest",
+      "tag": "节点轮询",
+      "outbounds": [
+        "direct"
+      ],
+      "url": "https://cp.cloudflare.com/generate_204",
+      "interval": "5m",
+      "tolerance": 30
+    },
+    {
+      "type": "selector",
+      "tag": "电报信息",
+      "outbounds": [
+        "节点选择",
+        "自动选择",
+        "手动选择",
+        "省流选择",
+        "高级选择",
+        "中继选择",
+        "落地选择",
+        "节点轮询",
+        "香港节点",
+        "日本节点",
+        "韩国节点",
+        "狮城节点",
+        "美国节点",
+        "英国节点",
+        "法国节点",
+        "德国节点",
+        "台湾节点"
+      ],
+      "default": "节点选择"
+    },
+    {
+      "type": "selector",
+      "tag": "人工智能",
+      "outbounds": [
+        "狮城节点",
+        "节点选择",
+        "自动选择",
+        "手动选择",
+        "省流选择",
+        "高级选择",
+        "中继选择",
+        "落地选择",
+        "节点轮询",
+        "香港节点",
+        "日本节点",
+        "韩国节点",
+        "美国节点",
+        "英国节点",
+        "法国节点",
+        "德国节点",
+        "台湾节点"
+      ],
+      "default": "狮城节点"
+    },
+    {
+      "type": "selector",
+      "tag": "下载服务",
+      "outbounds": [
+        "节点选择",
+        "自动选择",
+        "手动选择",
+        "省流选择",
+        "高级选择",
+        "中继选择",
+        "落地选择",
+        "节点轮询",
+        "香港节点",
+        "日本节点",
+        "韩国节点",
+        "狮城节点",
+        "美国节点",
+        "英国节点",
+        "法国节点",
+        "德国节点",
+        "台湾节点"
+      ],
+      "default": "节点选择"
+    },
+    {
+      "type": "selector",
+      "tag": "苹果服务",
+      "outbounds": [
+        "direct",
+        "节点选择",
+        "自动选择",
+        "手动选择",
+        "省流选择",
+        "高级选择",
+        "中继选择",
+        "落地选择",
+        "节点轮询",
+        "香港节点",
+        "日本节点",
+        "韩国节点",
+        "狮城节点",
+        "美国节点",
+        "英国节点",
+        "法国节点",
+        "德国节点",
+        "台湾节点"
+      ],
+      "default": "direct"
+    },
+    {
+      "type": "selector",
+      "tag": "微软服务",
+      "outbounds": [
+        "direct",
+        "节点选择",
+        "自动选择",
+        "手动选择",
+        "省流选择",
+        "高级选择",
+        "中继选择",
+        "落地选择",
+        "节点轮询",
+        "香港节点",
+        "日本节点",
+        "韩国节点",
+        "狮城节点",
+        "美国节点",
+        "英国节点",
+        "法国节点",
+        "德国节点",
+        "台湾节点"
+      ],
+      "default": "direct"
+    },
+    {
+      "type": "selector",
+      "tag": "谷歌服务",
+      "outbounds": [
+        "节点选择",
+        "自动选择",
+        "手动选择",
+        "省流选择",
+        "高级选择",
+        "中继选择",
+        "落地选择",
+        "节点轮询",
+        "香港节点",
+        "日本节点",
+        "韩国节点",
+        "狮城节点",
+        "美国节点",
+        "英国节点",
+        "法国节点",
+        "德国节点",
+        "台湾节点"
+      ],
+      "default": "节点选择"
+    },
+    {
+      "type": "selector",
+      "tag": "国外媒体",
+      "outbounds": [
+        "节点选择",
+        "自动选择",
+        "手动选择",
+        "省流选择",
+        "高级选择",
+        "中继选择",
+        "落地选择",
+        "节点轮询",
+        "香港节点",
+        "日本节点",
+        "韩国节点",
+        "狮城节点",
+        "美国节点",
+        "英国节点",
+        "法国节点",
+        "德国节点",
+        "台湾节点"
+      ],
+      "default": "节点选择"
+    },
+    {
+      "type": "urltest",
+      "tag": "香港节点",
+      "outbounds": [
+        "direct"
+      ],
+      "url": "https://cp.cloudflare.com/generate_204",
+      "interval": "5m",
+      "tolerance": 30
+    },
+    {
+      "type": "urltest",
+      "tag": "日本节点",
+      "outbounds": [
+        "direct"
+      ],
+      "url": "https://cp.cloudflare.com/generate_204",
+      "interval": "5m",
+      "tolerance": 30
+    },
+    {
+      "type": "urltest",
+      "tag": "韩国节点",
+      "outbounds": [
+        "direct"
+      ],
+      "url": "https://cp.cloudflare.com/generate_204",
+      "interval": "5m",
+      "tolerance": 30
+    },
+    {
+      "type": "urltest",
+      "tag": "狮城节点",
+      "outbounds": [
+        "direct"
+      ],
+      "url": "https://cp.cloudflare.com/generate_204",
+      "interval": "5m",
+      "tolerance": 30
+    },
+    {
+      "type": "urltest",
+      "tag": "美国节点",
+      "outbounds": [
+        "direct"
+      ],
+      "url": "https://cp.cloudflare.com/generate_204",
+      "interval": "5m",
+      "tolerance": 30
+    },
+    {
+      "type": "urltest",
+      "tag": "英国节点",
+      "outbounds": [
+        "direct"
+      ],
+      "url": "https://cp.cloudflare.com/generate_204",
+      "interval": "5m",
+      "tolerance": 30
+    },
+    {
+      "type": "urltest",
+      "tag": "法国节点",
+      "outbounds": [
+        "direct"
+      ],
+      "url": "https://cp.cloudflare.com/generate_204",
+      "interval": "5m",
+      "tolerance": 30
+    },
+    {
+      "type": "urltest",
+      "tag": "德国节点",
+      "outbounds": [
+        "direct"
+      ],
+      "url": "https://cp.cloudflare.com/generate_204",
+      "interval": "5m",
+      "tolerance": 30
+    },
+    {
+      "type": "urltest",
+      "tag": "台湾节点",
+      "outbounds": [
+        "direct"
+      ],
+      "url": "https://cp.cloudflare.com/generate_204",
+      "interval": "5m",
+      "tolerance": 30
+    },
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "route": {
+    "auto_detect_interface": true,
+    "default_domain_resolver": "cn-dns",
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "network": "udp",
+        "port": 443,
+        "action": "reject"
+      },
+      {
+        "rule_set": "ads",
+        "action": "reject"
+      },
+      {
+        "rule_set": "ai",
+        "outbound": "人工智能"
+      },
+      {
+        "rule_set": "category-speedtest",
+        "outbound": "手动选择"
+      },
+      {
+        "rule_set": "media",
+        "outbound": "国外媒体"
+      },
+      {
+        "rule_set": "emby",
+        "outbound": "国外媒体"
+      },
+      {
+        "rule_set": "telegram",
+        "outbound": "电报信息"
+      },
+      {
+        "rule_set": "nodeseek",
+        "outbound": "德国节点"
+      },
+      {
+        "rule_set": "download_domainset",
+        "outbound": "下载服务"
+      },
+      {
+        "rule_set": "apple-cn",
+        "outbound": "苹果服务"
+      },
+      {
+        "rule_set": "google",
+        "outbound": "谷歌服务"
+      },
+      {
+        "rule_set": "microsoft-cn",
+        "outbound": "微软服务"
+      },
+      {
+        "rule_set": "proxy",
+        "outbound": "节点选择"
+      },
+      {
+        "rule_set": "cn",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "private",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "download_ip",
+        "outbound": "下载服务"
+      },
+      {
+        "rule_set": "telegramip",
+        "outbound": "电报信息"
+      },
+      {
+        "rule_set": "mediaip",
+        "outbound": "国外媒体"
+      },
+      {
+        "rule_set": "googleip",
+        "outbound": "谷歌服务"
+      },
+      {
+        "rule_set": "privateip",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "cnip",
+        "outbound": "direct"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "ads",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/ads.srs",
+        "download_detour": "direct",
+        "update_interval": "12h"
+      },
+      {
+        "tag": "ai",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/ai.srs",
+        "download_detour": "direct",
+        "update_interval": "12h"
+      },
+      {
+        "tag": "apple-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/apple-cn.srs",
+        "download_detour": "direct",
+        "update_interval": "12h"
+      },
+      {
+        "tag": "google",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/google.srs",
+        "download_detour": "direct",
+        "update_interval": "12h"
+      },
+      {
+        "tag": "category-speedtest",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/category-speedtest.srs",
+        "download_detour": "direct",
+        "update_interval": "12h"
+      },
+      {
+        "tag": "cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/cn.srs",
+        "download_detour": "direct",
+        "update_interval": "12h"
+      },
+      {
+        "tag": "download_domainset",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/download.srs",
+        "download_detour": "direct",
+        "update_interval": "12h"
+      },
+      {
+        "tag": "media",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/media.srs",
+        "download_detour": "direct",
+        "update_interval": "12h"
+      },
+      {
+        "tag": "microsoft-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/microsoft-cn.srs",
+        "download_detour": "direct",
+        "update_interval": "12h"
+      },
+      {
+        "tag": "nodeseek",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/nodeseek.srs",
+        "download_detour": "direct",
+        "update_interval": "12h"
+      },
+      {
+        "tag": "private",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/private.srs",
+        "download_detour": "direct",
+        "update_interval": "12h"
+      },
+      {
+        "tag": "proxy",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/proxy.srs",
+        "download_detour": "direct",
+        "update_interval": "12h"
+      },
+      {
+        "tag": "telegram",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/telegram.srs",
+        "download_detour": "direct",
+        "update_interval": "12h"
+      },
+      {
+        "tag": "cnip",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/ip/cnip.srs",
+        "download_detour": "direct",
+        "update_interval": "12h"
+      },
+      {
+        "tag": "download_ip",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/ip/download.srs",
+        "download_detour": "direct",
+        "update_interval": "12h"
+      },
+      {
+        "tag": "mediaip",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/ip/netflixip.srs",
+        "download_detour": "direct",
+        "update_interval": "12h"
+      },
+      {
+        "tag": "googleip",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/ip/google.srs",
+        "download_detour": "direct",
+        "update_interval": "12h"
+      },
+      {
+        "tag": "privateip",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/ip/privateip.srs",
+        "download_detour": "direct",
+        "update_interval": "12h"
+      },
+      {
+        "tag": "telegramip",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/ip/telegramip.srs",
+        "download_detour": "direct",
+        "update_interval": "12h"
+      },
+      {
+        "tag": "emby",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/emby.srs",
+        "download_detour": "direct",
+        "update_interval": "12h"
+      }
+    ],
+    "final": "节点选择"
+  }
+}

@@ -1,0 +1,45 @@
+name: Convert Ruleset to MRS
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 每天 UTC 00:00 拉一次 SukkaLab 源并重新生成
+    - cron: "0 0 * * *"
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout codebase
+        uses: actions/checkout@v4
+
+      - name: Run conversion script
+        working-directory: rulesets
+        run: |
+          chmod +x ./scripts/convert.sh
+          ./scripts/convert.sh
+
+      - name: Push ruleset to release branch (orphan)
+        run: |
+          set -e
+          # 产物必须在 workspace 之外：orphan + rm 之后 .gitignore 也没了，
+          # 留在 rulesets/.output 里的文件会被 git add . 一起提交进 release 分支
+          test -n "$(ls -A rulesets/.output)"
+          mkdir -p /tmp/ruleset-out
+          cp -r rulesets/.output/. /tmp/ruleset-out/
+
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email \
+            "github-actions[bot]@users.noreply.github.com"
+
+          git checkout --orphan release
+          git rm -rf .
+          # 清掉未被跟踪的构建产物（.output / temp），否则会污染 release 分支
+          git clean -fdx
+          cp -r /tmp/ruleset-out/. .
+          git add .
+          git commit -m "Auto-update ruleset"
+          git push -f origin release

@@ -1,0 +1,39 @@
+{
+  "name": "mihomo",
+  "displayName": "",
+  "remark": "",
+  "icon": "https://raw.githubusercontent.com/cc63/ICON/main/icons/Clash.png",
+  "source": "local",
+  "sourceType": "collection",
+  "sourceName": "substore_merge_config_template",
+  "process": [
+    {
+      "type": "Script Operator",
+      "args": {
+        "content": "https://raw.githubusercontent.com/Seameee/Proxyconfigs/refs/heads/main/configs/mihomo/mihomo.yaml",
+        "mode": "link",
+        "arguments": {}
+      },
+      "customName": "拉取 mihomo.yaml",
+      "disabled": false
+    },
+    {
+      "type": "Script Operator",
+      "args": {
+        "content": "https://raw.githubusercontent.com/Seameee/Proxyconfigs/refs/heads/main/substore/scripts/config/inject-provider.js",
+        "mode": "link",
+        "arguments": {
+          "groups": "[{\"name\":\"中继选择\",\"type\":\"url-test\"},{\"name\":\"落地选择\",\"type\":\"fallback\"}]"
+        }
+      },
+      "customName": "注入 provider + 中继/落地组（provider_url 需自己填）",
+      "disabled": false
+    }
+  ],
+  "type": "mihomoProfile",
+  "content": "// 由下方 Script Operator 从仓库 configs/mihomo/mihomo.yaml 拉取\n",
+  "download": true,
+  "display-name": "",
+  "ignoreFailedRemoteFile": false,
+  "subInfoUrl": ""
+}

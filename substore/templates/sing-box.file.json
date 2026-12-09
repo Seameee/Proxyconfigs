@@ -1,0 +1,31 @@
+{
+  "name": "sing-box",
+  "displayName": "",
+  "remark": "",
+  "icon": "",
+  "source": "remote",
+  "sourceType": "collection",
+  "sourceName": "",
+  "process": [
+    {
+      "type": "Script Operator",
+      "args": {
+        "content": "https://raw.githubusercontent.com/xream/scripts/main/surge/modules/sub-store-scripts/sing-box/template.js#name=personalsub&type=组合订阅",
+        "mode": "link",
+        "arguments": {
+          "name": "personalsub",
+          "type": "组合订阅",
+          "outbound": "🕳ℹ️手动选择🏷ℹ️^(?=.*(.))(?!.*((?i)群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|(\\b(USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author)\\b|(\\d{4}-\\d{2}-\\d{2}|\\d+G)))).*$🕳ℹ️常用节点🏷ℹ️^(?!.*(IEPL|Relay)).*(OWN).*$🕳ℹ️省流选择🏷ℹ️^(?=.*((\\s|-)0\\.[0-9](×|x|X)|低倍率|省流))^(?!.*(落地|家宽|自建|Landing)).*$🕳ℹ️高级选择🏷ℹ️^(?=.*((?i)(\\s|-)(([1-9](\\.\\d+)?)(×|x|X))|专线|专用|高级|急速|高倍率|IEPL|IPLC|AIA|CTM|CC|iepl|iplc|aia|ctm|cc|Advance))^(?!.*(落地|家宽|自建|Landing)).*$🕳ℹ️中继选择🏷ℹ️^(?=.*((IEPL|IPLC|Relay)))^(?!.*(网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$🕳ℹ️落地选择🏷ℹ️^(?=.*((?i)落地|家宽|自建|Landing)).*$🕳ℹ️节点轮询🏷ℹ️^(?=.*(香港|HK|Hong|🇭🇰|日本|JP|Japan|🇯🇵|新加坡|狮城|SG|Singapore|🇸🇬|韩国|KR|Korea|🇰🇷|美国|US|United States|America|🇺🇸))^(?!.*(网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$🕳ℹ️香港节点🏷ℹ️^(?=.*(香港|HK|Hong|🇭🇰))^(?!.*(网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$🕳ℹ️日本节点🏷ℹ️^(?=.*(日本|JP|Japan|🇯🇵))^(?!.*(网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$🕳ℹ️韩国节点🏷ℹ️^(?=.*(韩国|韓|KR|Korea|🇰🇷))^(?!.*(网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$🕳ℹ️狮城节点🏷ℹ️^(?=.*(新加坡|狮城|SG|Singapore|🇸🇬))^(?!.*(网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$🕳ℹ️美国节点🏷ℹ️^(?=.*(美国|US|United States|America|🇺🇸))^(?!.*(网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$🕳ℹ️英国节点🏷ℹ️^(?=.*(英国|UK|United Kingdom|🇬🇧))^(?!.*(网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$🕳ℹ️法国节点🏷ℹ️^(?=.*(法国|FR|France|🇫🇷))^(?!.*(FRD|网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$🕳ℹ️德国节点🏷ℹ️^(?=.*(德国|DE|Germany|🇩🇪))^(?!.*(网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$🕳ℹ️台湾节点🏷ℹ️^(?=.*(台湾|TW|Taiwan|Wan|🇹🇼))^(?!.*(网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$"
+        }
+      },
+      "customName": "xream template.js 注入节点",
+      "disabled": false
+    }
+  ],
+  "type": "file",
+  "download": true,
+  "url": "https://raw.githubusercontent.com/Seameee/Proxyconfigs/refs/heads/main/configs/sing-box/config.json",
+  "display-name": "",
+  "content": "",
+  "ignoreFailedRemoteFile": false
+}

@@ -1,0 +1,366 @@
+# mihomo 主配置
+#
+# 节点来源不写在本文件里：由 Sub-Store 托管配置在生成时注入 proxy-providers
+# （见 substore/scripts/config/inject-provider.js，订阅链接通过 arguments 传入）。
+# 因此本文件不含任何订阅地址 / token，直接喂给客户端也不会带出凭据。
+#
+# 规则集全部由本仓库 release 分支产出（mihomo 用 .mrs）。
+
+mixed-port: 7897
+allow-lan: true
+mode: rule
+log-level: info
+ipv6: true
+find-process-mode: strict
+external-controller: 127.0.0.1:9988
+external-ui: ui
+external-ui-url: https://github.com/Zephyruso/zashboard/releases/latest/download/dist.zip
+profile:
+  store-selected: true
+  store-fake-ip: true
+unified-delay: true
+tcp-concurrent: true
+keep-alive-interval: 15
+keep-alive-idle: 180
+
+hosts:
+  # doh.pub 是域名形式的 DoH，必须先把域名映射到 IP，否则解析 DoH 服务器本身时无 DNS 可用
+  doh.pub: [1.12.12.12, 120.53.53.53]
+dns:
+  enable: true
+  listen: 127.0.0.1:1053
+  ipv6: true
+  prefer-h3: false
+  enhanced-mode: fake-ip
+  use-hosts: true
+  use-system-hosts: true
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - rule-set:fakeip-filter,trackerslist,private,cn
+  cache-algorithm: arc
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  # 加密 DoH 只放实测可用的端点：
+  #   1.1.1.1 / 8.8.8.8 / 223.5.5.5 是 IP 形式，证书带 IP SAN，不需要补映射
+  #   doh.pub 是域名形式，已在上面 hosts 里映射到 IP
+  # 119.29.29.29 没有 DoH（TCP 直接不可用），不要写进来
+  nameserver:
+    - https://1.1.1.1/dns-query
+    - https://8.8.8.8/dns-query
+  proxy-server-nameserver:
+    - https://1.1.1.1/dns-query
+    - https://8.8.8.8/dns-query
+  direct-nameserver:
+    - https://223.5.5.5/dns-query
+    - https://doh.pub/dns-query
+  direct-nameserver-follow-policy: true
+  nameserver-policy:
+    "rule-set:cn,private":
+      - https://223.5.5.5/dns-query
+      - https://doh.pub/dns-query
+    "rule-set:ads":
+      - rcode://success
+
+sniffer:
+  enable: true
+  force-dns-mapping: true
+  parse-pure-ip: true
+  sniff:
+    HTTP:
+      ports:
+        - 80
+        - 8080-8880
+      override-destination: true
+    TLS:
+      ports:
+        - 443
+        - 8443
+    QUIC:
+      ports:
+        - 443
+        - 8443
+  skip-domain:
+    - Mijia Cloud
+    - dlg.io.mi.com
+    - +.push.apple.com
+tun:
+  enable: true
+  stack: mips
+  device: Ethernet 99
+  auto-route: true
+  auto-detect-interface: true
+  dns-hijack:
+    - any:53
+    - tcp://any:53
+  strict-route: true
+  mtu: 1500
+
+# ── 过滤器锚点 ──
+# ── 过滤器锚点（proxy-groups 用 *FilterXX 引用） ──
+FilterAll: &FilterAll '^(?=.*(.))(?!.*((?i)群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|(\b(USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author)\b|(\d{4}-\d{2}-\d{2}|\d+G)))).*$'
+FilterOwn: &FilterOwn '^(?!.*(IEPL|Relay)).*(OWN).*$'
+FilterSave: &FilterSave '^(?=.*((\s|-)0\.[0-9](×|x|X)|低倍率|省流))^(?!.*(落地|家宽|自建|Landing)).*$'
+FilterAdvance: &FilterAdvance '^(?=.*((?i)(\s|-)(([1-9](\.\d+)?)(×|x|X))|专线|专用|高级|急速|高倍率|IEPL|IPLC|AIA|CTM|CC|iepl|iplc|aia|ctm|cc|Advance))^(?!.*(落地|家宽|自建|Landing)).*$'
+FilterRelay: &FilterRelay '^(?=.*((IEPL|IPLC|Relay)))^(?!.*(网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$'
+FilterLanding: &FilterLanding '^(?=.*((?i)落地|家宽|自建|Landing)).*$'
+FilterTunnel: &FilterTunnel '^(?=.*(香港|HK|Hong|🇭🇰|日本|JP|Japan|🇯🇵|新加坡|狮城|SG|Singapore|🇸🇬|韩国|KR|Korea|🇰🇷|美国|US|United States|America|🇺🇸))^(?!.*(网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$'
+FilterHK: &FilterHK '^(?=.*(香港|HK|Hong|🇭🇰))^(?!.*(网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$'
+FilterJP: &FilterJP '^(?=.*(日本|JP|Japan|🇯🇵))^(?!.*(网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$'
+FilterKR: &FilterKR '^(?=.*(韩国|韓|KR|Korea|🇰🇷))^(?!.*(网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$'
+FilterSG: &FilterSG '^(?=.*(新加坡|狮城|SG|Singapore|🇸🇬))^(?!.*(网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$'
+FilterUS: &FilterUS '^(?=.*(美国|US|United States|America|🇺🇸))^(?!.*(网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$'
+FilterUK: &FilterUK '^(?=.*(英国|UK|United Kingdom|🇬🇧))^(?!.*(网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$'
+FilterFR: &FilterFR '^(?=.*(法国|FR|France|🇫🇷))^(?!.*(FRD|网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$'
+FilterDE: &FilterDE '^(?=.*(德国|DE|Germany|🇩🇪))^(?!.*(网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$'
+FilterTW: &FilterTW '^(?=.*(台湾|TW|Taiwan|Wan|🇹🇼))^(?!.*(网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$'
+
+# ── 组模板锚点（下面每个组用 <<: *XXX 继承，避免重复写 type/url/interval） ──
+Auto: &Auto
+  type: url-test
+  url: 'https://cp.cloudflare.com/generate_204'
+  interval: 300
+  tolerance: 30
+  disable-udp: false
+Fallback: &Fallback
+  type: fallback
+  url: 'https://cp.cloudflare.com/generate_204'
+  interval: 300
+  tolerance: 30
+  disable-udp: false
+LoadBalance: &LoadBalance
+  type: load-balance
+  url: 'https://cp.cloudflare.com/generate_204'
+  interval: 300
+  strategy: round-robin
+  disable-udp: false
+Select: &Select
+  type: select
+  url: 'https://cp.cloudflare.com/generate_204'
+
+proxy-groups:
+  - {name: 节点选择, <<: *Select, proxies: [常用节点, 自动选择, 手动选择, 省流选择, 高级选择, 中继选择, 落地选择, 节点轮询, DIRECT], icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/Global.png}
+  - {name: 手动选择, <<: *Select, filter: *FilterAll, use: [provider1], hidden: false, icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/Static.png}
+  - {name: 常用节点, <<: *Auto, filter: *FilterOwn, use: [provider1], hidden: false, icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bypass.png}
+  - {name: 自动选择, <<: *Select, proxies: [香港节点, 日本节点, 韩国节点, 狮城节点, 美国节点, 英国节点, 法国节点, 德国节点, 台湾节点], icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/Urltest.png}
+  - {name: 省流选择, <<: *Auto, filter: *FilterSave, use: [provider1], hidden: true, icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/Urltest.png}
+  - {name: 高级选择, <<: *Auto, filter: *FilterAdvance, use: [provider1], hidden: true, icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/Urltest.png}
+  - {name: 中继选择, <<: *Auto, filter: *FilterRelay, use: [provider1], hidden: false, icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/Final.png}
+  - {name: 落地选择, <<: *Fallback, filter: *FilterLanding, use: [provider1], hidden: false, icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/Global.png}
+  - {name: 节点轮询, <<: *LoadBalance, filter: *FilterTunnel, use: [provider1], hidden: true, icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/Roundrobin.png}
+  - {name: 电报信息, <<: *Select, proxies: [节点选择, 自动选择, 手动选择, 省流选择, 高级选择, 中继选择, 落地选择, 节点轮询, 香港节点, 日本节点, 韩国节点, 狮城节点, 美国节点, 英国节点, 法国节点, 德国节点, 台湾节点], icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/Telegram.png}
+  - {name: 人工智能, <<: *Select, proxies: [狮城节点, 节点选择, 自动选择, 手动选择, 省流选择, 高级选择, 中继选择, 落地选择, 节点轮询, 香港节点, 日本节点, 韩国节点, 美国节点, 英国节点, 法国节点, 德国节点, 台湾节点], icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/OpenAI.png}
+  - {name: 下载服务, <<: *Select, proxies: [节点选择, 自动选择, 手动选择, 省流选择, 高级选择, 中继选择, 落地选择, 节点轮询, 香港节点, 日本节点, 韩国节点, 狮城节点, 美国节点, 英国节点, 法国节点, 德国节点, 台湾节点], icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Download.png}
+  - {name: 苹果服务, <<: *Select, proxies: [DIRECT, 节点选择, 自动选择, 手动选择, 省流选择, 高级选择, 中继选择, 落地选择, 节点轮询, 香港节点, 日本节点, 韩国节点, 狮城节点, 美国节点, 英国节点, 法国节点, 德国节点, 台湾节点], icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/Apple.png}
+  - {name: 微软服务, <<: *Select, proxies: [DIRECT, 节点选择, 自动选择, 手动选择, 省流选择, 高级选择, 中继选择, 落地选择, 节点轮询, 香港节点, 日本节点, 韩国节点, 狮城节点, 美国节点, 英国节点, 法国节点, 德国节点, 台湾节点], icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/Microsoft.png}
+  - {name: 谷歌服务, <<: *Select, proxies: [节点选择, 自动选择, 手动选择, 省流选择, 高级选择, 中继选择, 落地选择, 节点轮询, 香港节点, 日本节点, 韩国节点, 狮城节点, 美国节点, 英国节点, 法国节点, 德国节点, 台湾节点], icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/Google.png}
+  - {name: 国外媒体, <<: *Select, proxies: [节点选择, 自动选择, 手动选择, 省流选择, 高级选择, 中继选择, 落地选择, 节点轮询, 香港节点, 日本节点, 韩国节点, 狮城节点, 美国节点, 英国节点, 法国节点, 德国节点, 台湾节点], icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/Streaming.png}
+  - {name: 香港节点, <<: *Auto, filter: *FilterHK, use: [provider1], hidden: true, icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/HK.png}
+  - {name: 日本节点, <<: *Auto, filter: *FilterJP, use: [provider1], hidden: true, icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/JP.png}
+  - {name: 韩国节点, <<: *Auto, filter: *FilterKR, use: [provider1], hidden: true, icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/KR.png}
+  - {name: 狮城节点, <<: *Auto, filter: *FilterSG, use: [provider1], hidden: true, icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/SG.png}
+  - {name: 美国节点, <<: *Auto, filter: *FilterUS, use: [provider1], hidden: true, icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/US.png}
+  - {name: 英国节点, <<: *Auto, filter: *FilterUK, use: [provider1], hidden: true, icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/UK.png}
+  - {name: 法国节点, <<: *Auto, filter: *FilterFR, use: [provider1], hidden: true, icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/FR.png}
+  - {name: 德国节点, <<: *Auto, filter: *FilterDE, use: [provider1], hidden: true, icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/DE.png}
+  - {name: 台湾节点, <<: *Auto, filter: *FilterTW, use: [provider1], hidden: true, icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/CN.png}
+rule-providers:
+  ads:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 43200
+    proxy: 节点选择
+    url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/ads.mrs
+    path: ./rule_set/ads.mrs
+  ai:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 43200
+    proxy: 节点选择
+    url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/ai.mrs
+    path: ./rule_set/ai.mrs
+  apple-cn:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 43200
+    proxy: 节点选择
+    url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/apple-cn.mrs
+    path: ./rule_set/apple-cn.mrs
+  category-speedtest:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 43200
+    proxy: 节点选择
+    url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/category-speedtest.mrs
+    path: ./rule_set/category-speedtest.mrs
+  cn:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 43200
+    proxy: 节点选择
+    url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/cn.mrs
+    path: ./rule_set/cn.mrs
+  download_domainset:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 43200
+    proxy: 节点选择
+    url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/download.mrs
+    path: ./rule_set/download.mrs
+  fakeip-filter:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 43200
+    proxy: 节点选择
+    url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/fakeip-filter.mrs
+    path: ./rule_set/fakeip-filter.mrs
+  google:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 43200
+    proxy: 节点选择
+    url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/google.mrs
+    path: ./rule_set/google.mrs
+  media:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 43200
+    proxy: 节点选择
+    url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/media.mrs
+    path: ./rule_set/media.mrs
+  microsoft-cn:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 43200
+    proxy: 节点选择
+    url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/microsoft-cn.mrs
+    path: ./rule_set/microsoft-cn.mrs
+  nodeseek:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 43200
+    proxy: 节点选择
+    url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/nodeseek.mrs
+    path: ./rule_set/nodeseek.mrs
+  private:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 43200
+    proxy: 节点选择
+    url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/private.mrs
+    path: ./rule_set/private.mrs
+  proxy:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 43200
+    proxy: 节点选择
+    url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/proxy.mrs
+    path: ./rule_set/proxy.mrs
+  telegram:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 43200
+    proxy: 节点选择
+    url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/telegram.mrs
+    path: ./rule_set/telegram.mrs
+  trackerslist:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 43200
+    proxy: 节点选择
+    url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/trackerslist.mrs
+    path: ./rule_set/trackerslist.mrs
+  emby:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 43200
+    proxy: 节点选择
+    url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/emby.mrs
+    path: ./rule_set/emby.mrs
+  cnip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 43200
+    proxy: 节点选择
+    url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/ip/cnip.mrs
+    path: ./rule_set/cnip.mrs
+  download_ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 43200
+    proxy: 节点选择
+    url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/ip/download.mrs
+    path: ./rule_set/download.mrs
+  googleip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 43200
+    proxy: 节点选择
+    url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/ip/google.mrs
+    path: ./rule_set/google.mrs
+  mediaip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 43200
+    proxy: 节点选择
+    url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/ip/netflixip.mrs
+    path: ./rule_set/netflixip.mrs
+  privateip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 43200
+    proxy: 节点选择
+    url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/ip/privateip.mrs
+    path: ./rule_set/privateip.mrs
+  telegramip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 43200
+    proxy: 节点选择
+    url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/ip/telegramip.mrs
+    path: ./rule_set/telegramip.mrs
+rules:
+  - AND,((NETWORK,udp),(DST-PORT,443)),REJECT
+  - RULE-SET,ads,REJECT
+  - RULE-SET,ai,人工智能
+  - RULE-SET,category-speedtest,手动选择
+  - RULE-SET,media,国外媒体
+  - RULE-SET,emby,国外媒体
+  - RULE-SET,telegram,电报信息
+  - RULE-SET,nodeseek,德国节点
+  - RULE-SET,download_domainset,下载服务
+  - RULE-SET,apple-cn,苹果服务
+  - RULE-SET,google,谷歌服务
+  - RULE-SET,microsoft-cn,微软服务
+  - RULE-SET,proxy,节点选择
+  - RULE-SET,cn,DIRECT
+  - RULE-SET,private,DIRECT
+  - RULE-SET,download_ip,下载服务,no-resolve
+  - RULE-SET,telegramip,电报信息,no-resolve
+  - RULE-SET,mediaip,国外媒体,no-resolve
+  - RULE-SET,googleip,谷歌服务,no-resolve
+  - RULE-SET,privateip,DIRECT,no-resolve
+  - RULE-SET,cnip,DIRECT
+  - MATCH,节点选择

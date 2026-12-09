@@ -1,0 +1,16 @@
+# rulesets 构建产物与临时目录（由 Actions 生成，只在 release 分支保留）
+rulesets/.output/
+rulesets/temp/
+.output/
+temp/
+
+# 本地节点数据 / 含凭据的文件一律不入库
+freedom_proxy*
+*.secret
+node_modules/
+.DS_Store
+
+# python 缓存
+__pycache__/
+*.pyc
+.ruff_cache/
