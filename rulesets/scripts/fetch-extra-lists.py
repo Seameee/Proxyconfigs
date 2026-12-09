@@ -8,7 +8,8 @@
   DustinWin/ruleset_geodata@mihomo-ruleset  —— ads/ai/apple-cn/cn/fakeip-filter/media/microsoft-cn/
                                                private/proxy/trackerslist/cnip/privateip/telegramip/netflixip
   666OS/rules@geo                          —— site/google.txt、site/telegram.txt、ip/google.txt
-  666OS/rules@release                      —— mihomo/domain/Emby.txt（他们仓库生成好的文本）
+  666OS/rules@release                      —— mihomo/domain/{Telegram,Emby}.txt（他们仓库生成好的文本，
+                                               比 geo 分支多 18 条 Telegram 域名）
   QuixoticHeart/rule-set@ruleset           —— meta/{domain,ipcidr}/{google,googlefcm}.list（两份合并成 google 一条）
   MetaCubeX/meta-rules-dat@meta            —— geo/geosite/nodeseek.list、geo/geosite/category-speedtest.list
 """
@@ -41,7 +42,7 @@ DOMAIN_SOURCES = [
     ('nodeseek', f'{META}/nodeseek.list'),
     ('private', f'{DUSTIN}/private.list'),
     ('proxy', f'{DUSTIN}/proxy.list'),
-    ('telegram', f'{R666}/site/telegram.txt'),
+    ('telegram', f'{R666_REL}/mihomo/domain/Telegram.txt'),
     ('trackerslist', f'{DUSTIN}/trackerslist.list'),
 ]
 
