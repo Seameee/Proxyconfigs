@@ -50,6 +50,25 @@
 
 > ⚠️ 线上仍是原来那四份，没有回填。回填前先用 `POST /api/preview/file` 试跑。
 
+## scripts/config/inject-dns.js —— 自己用的时候换成私有 DoH
+
+仓库里的 mihomo 配置用公网 DoH；私有 DoH 不适合进公开仓库，所以做成一个可选的脚本操作：
+
+| 参数 | 覆盖的目标 |
+|---|---|
+| `nameserver` | `dns.nameserver` |
+| `proxy_server_nameserver` | `dns.proxy-server-nameserver` |
+| `direct_nameserver` | `dns.direct-nameserver` |
+| `nameserver_policy_cn` | `dns.nameserver-policy["rule-set:cn,private"]` |
+| `default_nameserver` | `dns.default-nameserver` |
+| `hosts` | 追加 `域名=IP` 映射（多个用逗号分隔） |
+
+参数同样只能放在脚本 URL 的 `#` 后面，例如：
+
+```
+.../inject-dns.js#nameserver=https%3A%2F%2Fdns.example.com%2Fabc&proxy_server_nameserver=https%3A%2F%2Fdns.example.com%2Fabc
+```
+
 ## templates —— Sub-Store 导入模板
 
 | 文件 | 用途 |
