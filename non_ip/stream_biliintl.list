@@ -1,0 +1,6 @@
+DOMAIN,DOMAIN-SUFFIX,bilibili.tv
+DOMAIN,DOMAIN-SUFFIX,biliintl.com
+DOMAIN,DOMAIN,apm-misaka.biliapi.net
+DOMAIN,DOMAIN,upos-bstar-mirrorakam.akamaized.net
+DOMAIN,DOMAIN,upos-bstar1-mirrorakam.akamaized.net
+DOMAIN,PROCESS-NAME,com.bstar.intl
