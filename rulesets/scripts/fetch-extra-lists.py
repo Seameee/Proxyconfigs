@@ -48,19 +48,21 @@ DOMAIN_SOURCES = [
     ('trackerslist', f'{DUSTIN}/trackerslist.list'),
 ]
 
+BM7 = 'https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash'
+
 IP_SOURCES = [
     ('cnip', f'{DUSTIN}/cnip.list'),
-    ('google', [f'{QH}/ipcidr/google.list', f'{QH}/ipcidr/googlefcm.list']),
+    ('google', [f'{QH}/ipcidr/google.list', f'{BM7}/GoogleFCM/GoogleFCM.list']),
     # 流媒体 IP：多个来源合并（Netflix 各家覆盖不同 + YouTube/Spotify/Twitch/DMM）
     ('mediaip', [
         f'{QH}/ipcidr/netflix.list',
         f'{R666}/ip/netflix.txt',
         f'{DUSTIN}/netflixip.list',
         f'{META_GEOIP}/netflix.list',
-        f'{QH}/ipcidr/youtube.list',
-        f'{QH}/ipcidr/spotify.list',
-        f'{QH}/ipcidr/twitch.list',
-        f'{QH}/ipcidr/dmm.list',
+        f'{BM7}/YouTube/YouTube.list',
+        f'{BM7}/Spotify/Spotify.list',
+        f'{BM7}/Twitch/Twitch.list',
+        f'{BM7}/DMM/DMM.list',
     ]),
     ('privateip', f'{DUSTIN}/privateip.list'),
     ('telegramip', f'{DUSTIN}/telegramip.list'),
