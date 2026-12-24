@@ -87,6 +87,8 @@ https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domain
 sing-box 侧 `format` 必须是 `binary`。`release` 分支是生成物，**不要手改也不要合并回 main**。
 空文件 / Sukka 的 `Deprecated` 占位不会生成产物，所以 mrs/srs/list 数量会少于 txt。
 
+`cnip` 保留 [DustinWin](https://github.com/DustinWin/ruleset_geodata) 的中国 IP 列表，再与由 [IPdeny](https://www.ipdeny.com/) 提供的中国聚合 [IPv4](https://www.ipdeny.com/ipblocks/data/aggregated/cn-aggregated.zone) 和 [IPv6](https://www.ipdeny.com/ipv6/ipaddresses/aggregated/cn-aggregated.zone) 列表取并集。IPv4 和 IPv6 分别合并重叠或可聚合的网段，不引入源列表之外的地址。IPdeny 的[原始版权声明](rulesets/licenses/IPdeny-Copyrights.txt)随产物一同发布；客户端规则地址不变。
+
 ## 凭据怎么处理
 
 仓库里**没有任何订阅链接、token 或节点数据**：

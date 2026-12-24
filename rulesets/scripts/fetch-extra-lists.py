@@ -13,11 +13,14 @@
   QuixoticHeart/rule-set@ruleset           —— meta/{domain,ipcidr}/{google,googlefcm}.list（两份合并成 google 一条）
   MetaCubeX/meta-rules-dat@meta            —— geo/geosite/nodeseek.list、geo/geosite/category-speedtest.list
                                                geo/geoip/netflix.list（mediaip 合并源之一）
+  IPdeny                                  —— 中国聚合 IPv4 / IPv6 网段（补充 cnip）
 """
 
 import argparse
 import ipaddress
 import os
+from pathlib import Path
+import shutil
 import sys
 import urllib.error
 import urllib.parse
@@ -49,9 +52,15 @@ DOMAIN_SOURCES = [
 ]
 
 BM7 = 'https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash'
+IPDENY = 'https://www.ipdeny.com'
+
+CNIP_SOURCES = [
+    (f'{DUSTIN}/cnip.list', {4, 6}),
+    (f'{IPDENY}/ipblocks/data/aggregated/cn-aggregated.zone', {4}),
+    (f'{IPDENY}/ipv6/ipaddresses/aggregated/cn-aggregated.zone', {6}),
+]
 
 IP_SOURCES = [
-    ('cnip', f'{DUSTIN}/cnip.list'),
     ('google', [f'{QH}/ipcidr/google.list', f'{BM7}/GoogleFCM/GoogleFCM.list']),
     # 流媒体 IP：合并 Netflix 来源和 GlobalMedia 的 IP-CIDR 条目
     ('mediaip', [
@@ -127,6 +136,21 @@ def normalize_ip(text):
     return out
 
 
+def build_cnip():
+    by_version = {4: [], 6: []}
+    for url, expected_versions in CNIP_SOURCES:
+        networks = [ipaddress.ip_network(line, strict=False)
+                    for line in normalize_ip(fetch(url))]
+        versions = {net.version for net in networks}
+        if versions != expected_versions:
+            raise SystemExit(f'unexpected IP versions from {url}: '
+                             f'got {sorted(versions)}, expected {sorted(expected_versions)}')
+        for net in networks:
+            by_version[net.version].append(net)
+    return [str(net) for nets in by_version.values()
+            for net in ipaddress.collapse_addresses(nets)]
+
+
 def write_list(path, entries):
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -141,7 +165,13 @@ def main():
     ap.add_argument('--output', required=True, help='.output 目录')
     args = ap.parse_args()
 
-    total = 0
+    cnip = build_cnip()
+    write_list(f'{args.output}/ip/cnip.txt', cnip)
+    shutil.copyfile(Path(__file__).resolve().parents[1] / 'licenses/IPdeny-Copyrights.txt',
+                    Path(args.output) / 'IPdeny-Copyrights.txt')
+    print(f'  ip/cnip.txt: {len(cnip)} entries')
+
+    total = 1
     for folder, sources, normalizer in (
         ('domainset', DOMAIN_SOURCES, normalize_domain),
         ('ip', IP_SOURCES, normalize_ip),
