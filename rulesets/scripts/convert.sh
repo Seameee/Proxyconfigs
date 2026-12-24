@@ -63,8 +63,9 @@ if [ ! -d "$SRC_ROOT" ]; then
     exit 1
 fi
 
-# 复制原始文件到输出目录
+# 复制原始文件到输出目录。Sukka 的中国 IP 只作为 cnip 的输入，不单独发布。
 cp -r "$SRC_ROOT/." "$OUTPUT_ROOT"
+rm -f -- "$OUTPUT_ROOT/ip/china_ip."* "$OUTPUT_ROOT/ip/china_ip_ipv6."*
 
 # --------------------------------------------- 4. 清洗 Sukka 文本（只写 txt）
 echo "Cleaning Sukka rulesets..."
@@ -82,6 +83,9 @@ for i in "${!TARGET_FOLDERS[@]}"; do
     shopt -s nullglob
     for file in "$src_dir"/*.txt; do
         filename=$(basename "$file")
+        case "$folder/$filename" in
+            ip/china_ip.txt|ip/china_ip_ipv6.txt) continue ;;
+        esac
 
         # 基础清理：去除注释、空行、尾部空格，以及包含 ruleset.skk.moe 的标记行
         cleaned=$(grep -v "ruleset.skk.moe" "$file" | grep -v "^\s*#" | sed '/^\s*$/d' | sed 's/[[:space:]]*$//')
@@ -106,9 +110,9 @@ for i in "${!TARGET_FOLDERS[@]}"; do
     shopt -u nullglob
 done
 
-# --------------------------------- 5. 合并第三方列表（DustinWin / 666OS / MetaCubeX）
+# --------------------------------- 5. 合并第三方列表与 Sukka 中国 IP
 echo "Fetching extra rulesets..."
-python3 "$WORKDIR/scripts/fetch-extra-lists.py" --output "$OUTPUT_ROOT"
+python3 "$WORKDIR/scripts/fetch-extra-lists.py" --output "$OUTPUT_ROOT" --sukka-root "$SRC_ROOT"
 
 # ------------------------------------ 6. 统一生成 .mrs / .srs / .list 三种产物
 echo "Building artifacts (.mrs / .srs / .list)..."

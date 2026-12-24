@@ -1,0 +1,13 @@
+Sukka's Ruleset — Mainland China IPv4 / IPv6 CIDR
+Author: Sukka (SukkaLab)
+Project: https://ruleset.skk.moe/
+Repository: https://github.com/SukkaLab/ruleset.skk.moe
+IPv4 source: https://ruleset.skk.moe/Clash/ip/china_ip.txt (chnroutes2)
+IPv6 source: https://ruleset.skk.moe/Clash/ip/china_ip_ipv6.txt (gaoyifan/china-operator-ip)
+License of Sukka's lists and their adaptations: Creative Commons Attribution-ShareAlike 2.0 Generic
+https://creativecommons.org/licenses/by-sa/2.0/
+
+Changes by Proxyconfigs: the source CIDRs are normalized, unioned with
+DustinWin and IPdeny data, and aggregated separately by address family.
+The result is published as cnip.txt, cnip.list, cnip.mrs, and cnip.srs.
+This notice does not change the terms of other upstream sources.

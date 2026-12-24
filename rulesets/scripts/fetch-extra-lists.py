@@ -14,10 +14,12 @@
   MetaCubeX/meta-rules-dat@meta            —— geo/geosite/nodeseek.list、geo/geosite/category-speedtest.list
                                                geo/geoip/netflix.list（mediaip 合并源之一）
   IPdeny                                  —— 中国聚合 IPv4 / IPv6 网段（补充 cnip）
+  SukkaLab/ruleset.skk.moe                 —— 复用已克隆的 china_ip / china_ip_ipv6（补充 cnip）
 """
 
 import argparse
 import ipaddress
+from itertools import chain
 import os
 from pathlib import Path
 import shutil
@@ -58,6 +60,10 @@ CNIP_SOURCES = [
     (f'{DUSTIN}/cnip.list', {4, 6}),
     (f'{IPDENY}/ipblocks/data/aggregated/cn-aggregated.zone', {4}),
     (f'{IPDENY}/ipv6/ipaddresses/aggregated/cn-aggregated.zone', {6}),
+]
+SUKKA_CNIP_SOURCES = [
+    ('ip/china_ip.txt', {4}),
+    ('ip/china_ip_ipv6.txt', {6}),
 ]
 
 IP_SOURCES = [
@@ -136,14 +142,17 @@ def normalize_ip(text):
     return out
 
 
-def build_cnip():
+def build_cnip(sukka_root):
+    remote = ((url, fetch(url), versions) for url, versions in CNIP_SOURCES)
+    local = ((str(sukka_root / relative), (sukka_root / relative).read_text(encoding='utf-8'), versions)
+             for relative, versions in SUKKA_CNIP_SOURCES)
     by_version = {4: [], 6: []}
-    for url, expected_versions in CNIP_SOURCES:
+    for source, text, expected_versions in chain(remote, local):
         networks = [ipaddress.ip_network(line, strict=False)
-                    for line in normalize_ip(fetch(url))]
+                    for line in normalize_ip(text)]
         versions = {net.version for net in networks}
         if versions != expected_versions:
-            raise SystemExit(f'unexpected IP versions from {url}: '
+            raise SystemExit(f'unexpected IP versions from {source}: '
                              f'got {sorted(versions)}, expected {sorted(expected_versions)}')
         for net in networks:
             by_version[net.version].append(net)
@@ -163,12 +172,14 @@ def write_list(path, entries):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--output', required=True, help='.output 目录')
+    ap.add_argument('--sukka-root', required=True, type=Path, help='Sukka 仓库中的 Clash 目录')
     args = ap.parse_args()
 
-    cnip = build_cnip()
+    cnip = build_cnip(args.sukka_root)
     write_list(f'{args.output}/ip/cnip.txt', cnip)
-    shutil.copyfile(Path(__file__).resolve().parents[1] / 'licenses/IPdeny-Copyrights.txt',
-                    Path(args.output) / 'IPdeny-Copyrights.txt')
+    license_dir = Path(__file__).resolve().parents[1] / 'licenses'
+    for name in ('IPdeny-Copyrights.txt', 'CNIP-Sukka-Attribution.txt'):
+        shutil.copyfile(license_dir / name, Path(args.output) / name)
     print(f'  ip/cnip.txt: {len(cnip)} entries')
 
     total = 1

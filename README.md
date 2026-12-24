@@ -87,7 +87,13 @@ https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domain
 sing-box 侧 `format` 必须是 `binary`。`release` 分支是生成物，**不要手改也不要合并回 main**。
 空文件 / Sukka 的 `Deprecated` 占位不会生成产物，所以 mrs/srs/list 数量会少于 txt。
 
-`cnip` 保留 [DustinWin](https://github.com/DustinWin/ruleset_geodata) 的中国 IP 列表，再与由 [IPdeny](https://www.ipdeny.com/) 提供的中国聚合 [IPv4](https://www.ipdeny.com/ipblocks/data/aggregated/cn-aggregated.zone) 和 [IPv6](https://www.ipdeny.com/ipv6/ipaddresses/aggregated/cn-aggregated.zone) 列表取并集。IPv4 和 IPv6 分别合并重叠或可聚合的网段，不引入源列表之外的地址。IPdeny 的[原始版权声明](rulesets/licenses/IPdeny-Copyrights.txt)随产物一同发布；客户端规则地址不变。
+中国 IP 统一发布为 `cnip`。它取以下来源的并集，分别聚合 IPv4 和 IPv6，不引入源列表之外的地址：
+
+- [DustinWin](https://github.com/DustinWin/ruleset_geodata) 的 `cnip.list`；
+- [IPdeny](https://www.ipdeny.com/) 的中国聚合 [IPv4](https://www.ipdeny.com/ipblocks/data/aggregated/cn-aggregated.zone) 和 [IPv6](https://www.ipdeny.com/ipv6/ipaddresses/aggregated/cn-aggregated.zone) 网段；
+- [Sukka](https://ruleset.skk.moe/) 的 `china_ip` 和 `china_ip_ipv6`，直接复用构建时克隆的文件，不再单独发布。
+
+[IPdeny 版权声明](rulesets/licenses/IPdeny-Copyrights.txt)和 [Sukka 署名与许可](rulesets/licenses/CNIP-Sukka-Attribution.txt)随产物一同发布。客户端原有的 `cnip` 地址不变；若另外引用过 `china_ip` 或 `china_ip_ipv6`，请改用对应格式的 `cnip`。
 
 ## 凭据怎么处理
 
