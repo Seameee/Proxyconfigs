@@ -92,6 +92,9 @@
 `egern` 文件本身要 `content` 留空、`sourceType: none`、`type: mihomoProfile`（Sub-Store 只对
 mihomoConfig / mihomoProfile 类型支持「link 拉到的 YAML 作为 patch 并入」）。
 
+Sub-Store 会缓存 link 拉到的脚本/配置（日志里是「使用缓存: <url>」），改了 GitHub 上的脚本后
+给 URL 加 `?v=N`，或在 `#` 参数里带 `cache=false`，才能绕开旧缓存。
+
 ## templates —— Sub-Store 导入模板
 
 | 文件 | 用途 |
