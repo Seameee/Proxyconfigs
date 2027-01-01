@@ -114,8 +114,8 @@ done
 echo "Fetching extra rulesets..."
 python3 "$WORKDIR/scripts/fetch-extra-lists.py" --output "$OUTPUT_ROOT" --sukka-root "$SRC_ROOT"
 
-# ------------------------------------ 6. 统一生成 .mrs / .srs / .list 三种产物
-echo "Building artifacts (.mrs / .srs / .list)..."
+# ------------------------- 6. 统一生成 .mrs / .srs / .list / .yaml 四种产物
+echo "Building artifacts (.mrs / .srs / .list / .yaml)..."
 for entry in "domainset:domain" "ip:ipcidr" "non_ip:domain"; do
     folder="${entry%%:*}"
     stype="${entry##*:}"
@@ -150,9 +150,23 @@ for entry in "domainset:domain" "ip:ipcidr" "non_ip:domain"; do
         if ! python3 "$WORKDIR/scripts/emit-list.py" --type "$stype" --input "$txt" --output "$out_dir/$name.list" >/dev/null 2>&1; then
             echo "    skip $folder/$name.list (empty)"
         fi
+
+        # 6.4 Egern 原生规则集 .yaml（IP 规则集除 cnip 外都写 no_resolve: true）
+        egern_flags=()
+        if [ "$stype" = "ipcidr" ] && [ "$name" != "cnip" ]; then
+            egern_flags=("--no-resolve")
+        fi
+        if ! python3 "$WORKDIR/scripts/emit-egern.py" --type "$stype" --input "$txt" \
+            --output "$out_dir/$name.yaml" "${egern_flags[@]}" >/dev/null 2>&1; then
+            echo "    skip $folder/$name.yaml (empty)"
+        fi
     done
     shopt -u nullglob
 done
+
+# ------------------------------------- 7. release 分支 README（更新时间 / 用法 / 来源）
+echo "Generating release README..."
+python3 "$WORKDIR/scripts/emit-readme.py" --output "$OUTPUT_ROOT"
 
 # 清理
 rm -rf "$TEMP_DIR"

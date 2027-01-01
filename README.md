@@ -1,13 +1,14 @@
 # Proxyconfigs
 
 自用的代理配置、Sub-Store 脚本与规则集，按**用途**分类（不按原来的仓库分）。
-三份客户端配置共用同一套分组和规则，规则数据全部由本仓库的 `release` 分支产出。
+四份客户端配置共用同一套分组和规则，规则数据全部由本仓库的 `release` 分支产出。
 
 - `configs/mihomo/` —— mihomo 配置：`mihomo.yaml`（标准内核）与 `mihomo-smart.yaml`（LightGBM smart 内核）
-- `configs/sing-box/` —— sing-box 配置，以 mihomo 的分组/规则为基准
+- `configs/sing-box/` —— sing-box 配置：`config.json`（标准内核）与 `config-smart.json`（MiChongs smart 分支）
 - `configs/shadowrocket/` —— Shadowrocket 配置，同上
+- `configs/egern/` —— Egern 配置：`Egern.yaml`，分组/规则对齐 mihomo，规则用 Egern 原生 `.yaml` 规则集
 - `substore/` —— Sub-Store 脚本与导入模板，含每个脚本的参数说明
-- `rulesets/` —— 规则集流水线：SukkaLab + 第三方列表 → `.mrs` / `.srs` / `.list`
+- `rulesets/` —— 规则集流水线：SukkaLab + 第三方列表 → `.mrs` / `.srs` / `.list` / `.yaml`（Egern）
 
 ## 目录
 
@@ -17,37 +18,49 @@
 │   ├── mihomo/
 │   │   ├── mihomo.yaml            标准内核：url-test 组 + mrs 规则
 │   │   └── mihomo-smart.yaml      LightGBM：type: smart 组 + 同样的规则
-│   ├── sing-box/config.json       分组/规则与 mihomo 一致，规则用 srs
-│   └── shadowrocket/Shadowrocket.conf   分组/规则与 mihomo 一致，规则用 list
+│   ├── sing-box/
+│   │   ├── config.json            标准内核：分组/规则与 mihomo 一致，规则用 srs
+│   │   └── config-smart.json      MiChongs smart 分支：节点组用 type: smart + lightgbm
+│   ├── shadowrocket/Shadowrocket.conf   分组/规则与 mihomo 一致，规则用 list
+│   └── egern/Egern.yaml           分组/规则与 mihomo 一致，规则用 Egern 原生 yaml 规则集
 ├── substore/
 │   ├── scripts/                   naming / routing / config
 │   ├── templates/                 mihomo / sing-box / 组合订阅 导入模板
 │   └── README.md                  每个脚本的参数、归属订阅、启用状态
 └── rulesets/
     ├── scripts/convert.sh                 流水线入口
-    ├── scripts/fetch-extra-lists.py       拉 DustinWin / 666OS / MetaCubeX 列表
+    ├── scripts/sources.py                 规则集来源清单（fetch 与 README 生成共用）
+    ├── scripts/fetch-extra-lists.py       按 sources.py 拉第三方列表并归一化
     ├── scripts/build-srs-source.py        txt → sing-box 源 JSON
     ├── scripts/emit-list.py               txt → Surge/Shadowrocket .list
+    ├── scripts/emit-egern.py              txt → Egern 原生 .yaml 规则集
+    ├── scripts/emit-readme.py             release 分支 README（更新时间 / 用法 / 来源）
     ├── test-config.yaml
     └── LICENSE                   GPL-3.0（仅适用于本目录）
 ```
 
-## 三份配置怎么保持一致
+## 四份配置怎么保持一致
 
 `mihomo.yaml` 是基准：25 个分组（节点选择 / 手动选择 / 常用节点 / 自动选择 / 省流选择 /
-高级选择 / 中继选择 / 落地选择 / 节点轮询 / 7 个服务组 / 9 个地区组）、21 条规则、
-同一套 DNS 与 sniffer/TUN。另外两份配置逐条对齐它：
+高级选择 / 中继选择 / 落地选择 / 节点轮询 / 7 个服务组 / 9 个地区组）、22 条规则、
+同一套 DNS 与 sniffer/TUN。另外几份配置逐条对齐它：
 
 | 客户端 | 分组差异 | 规则来源 | DNS |
 |---|---|---|---|
 | mihomo.yaml | url-test / fallback / load-balance | `release/*.mrs` | 1.1.1.1 + 8.8.8.8（IP 形式 DoH） |
 | mihomo-smart.yaml | 节点组用 `type: smart` + lgbm 三键，其余与上面完全一致 | 同上 | 同上 |
-| sing-box | 没有 smart/fallback：节点组用 `urltest` | `release/*.srs` | 同上 |
+| sing-box/config.json | 没有 smart/fallback：节点组用 `urltest` | `release/*.srs` | 同上 |
+| sing-box/config-smart.json | MiChongs smart 分支：13 个节点组用 `type: smart`（`use_lightgbm`），1 个 `loadbalance`（节点轮询）、1 个 `urltest`，`selector` 不变 | 同上 | 同上 |
 | Shadowrocket | 没有 smart：节点组用 `url-test` | `release/*.list` | 同上 |
+| Egern | url-test → `auto_test`、fallback → `fallback`、load-balance → `load_balance`（`round_robin`）；另加 `PersonalSub` 订阅容器组，再分别带 `flatten` + 同一套 `filter` | `release/*.yaml`（Egern 原生规则集） | 223.5.5.5 + doh.pub（国内）/ 1.1.1.1 + 8.8.8.8（国外） |
 
 两份 mihomo 配置都用 YAML 锚点压缩：`&FilterHK` 这类过滤器锚点、`&Select`/`&Auto`/`&Fallback`/
 `&LoadBalance` 组模板，每个组压成一行 `{name: …, <<: *Auto, filter: *FilterHK, …}`。
 两个文件之间只差 smart 专有的那几行（lgbm 三键 + 组模板 + 组类型）。
+
+Egern 侧是手写（不能像 YAML 锚点那样复用），差异都在 `configs/egern/Egern.yaml` 头部注释里：
+不加载 MMDB（没有 `geoip_db_url` / `asn_db_url`，中国 IP 走 `ip/cnip.yaml`）、没有 MITM / 模块 /
+小组件、多几条 Egern 专属规则（测速关键词、okx / javdb / tiktok 单列）；订阅地址是占位符 `<SUBSCRIPTION_URL>`。
 
 ## 文件索引
 
@@ -56,7 +69,9 @@
 | `configs/mihomo/mihomo.yaml` | 标准 mihomo 主配置 | 在用 |
 | `configs/mihomo/mihomo-smart.yaml` | LightGBM smart 内核版，仅组类型/lgbm 不同 | 在用 |
 | `configs/sing-box/config.json` | sing-box 配置模板（规则用本仓库 srs）。**必须经 Sub-Store 的 `template.js` 注入节点后才可用**：分组里 `outbounds` 为空是故意的，直接拿去过 `sing-box check` 会报 `missing tags` | 在用 |
+| `configs/sing-box/config-smart.json` | MiChongs smart 分支版：节点组 `type: smart` + `use_lightgbm`，DNS/规则与 config.json 一致 | 在用 |
 | `configs/shadowrocket/Shadowrocket.conf` | Shadowrocket 配置，`update-url` 指本仓库 | 在用 |
+| `configs/egern/Egern.yaml` | Egern 配置（分组/规则对齐 mihomo，规则用 release 的 `.yaml` 规则集，无 MITM/模块） | 在用 |
 | `substore/templates/mihomo.file.json` | Sub-Store 文件模板：拉 mihomo.yaml + 注入 provider | 在用 |
 | `substore/templates/sing-box.file.json` | Sub-Store 文件模板：以 config.json 为基准注入节点 | 在用 |
 | `substore/templates/collection.json` | 组合订阅模板（14 步处理链） | 在用 |
@@ -68,13 +83,17 @@
 1. 下载 mihomo 与 sing-box 二进制；
 2. 拉 `SukkaLab/ruleset.skk.moe`，清洗注释/空行，IP 规则去前缀与 `no-resolve`，
    `download.txt` 追加几条自定义域名；
-3. `fetch-extra-lists.py` 再拉一批第三方列表（DustinWin / 666OS / MetaCubeX），
-   统一成 `+.example.com` / `1.2.3.0/24` 的纯文本；
-4. 对 `domainset` / `ip` / `non_ip` 每个 txt 生成三种产物：
+3. `fetch-extra-lists.py` 按 `sources.py` 再拉一批第三方列表（DustinWin / 666OS / MetaCubeX /
+   blackmatrix7 / felixonmars，清单与说明都在 `sources.py`），统一成 `+.example.com` /
+   `1.2.3.0/24` 的纯文本，并派生 `speedtest-cn`；
+4. 对 `domainset` / `ip` / `non_ip` 每个 txt 生成四种产物：
    - `.mrs` —— mihomo（`mihomo convert-ruleset`）
    - `.srs` —— sing-box（`sing-box rule-set compile`）
    - `.list` —— Shadowrocket / Surge（`DOMAIN-SUFFIX,x` / `IP-CIDR,x,no-resolve`）
-5. 产物以 orphan 方式推到 **`release` 分支**。
+   - `.yaml` —— Egern 原生规则集（`domain_set` / `domain_suffix_set` / `ip_cidr_set` /
+     `ip_cidr6_set`；IP 规则集除 `cnip` 外写 `no_resolve: true`）
+5. `emit-readme.py` 生成 release 根目录的 `README.md`（更新时间、引用方式、规则集清单与来源）；
+6. 产物以 orphan 方式推到 **`release` 分支**。
 
 引用格式：
 
@@ -82,10 +101,12 @@
 https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/download.mrs
 https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/download.srs
 https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/download.list
+https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/download.yaml
 ```
 
 sing-box 侧 `format` 必须是 `binary`。`release` 分支是生成物，**不要手改也不要合并回 main**。
-空文件 / Sukka 的 `Deprecated` 占位不会生成产物，所以 mrs/srs/list 数量会少于 txt。
+空文件 / Sukka 的 `Deprecated` 占位不会生成产物，所以 mrs/srs/list/yaml 数量会少于 txt。
+release 根目录还有一份自动生成的 `README.md`，规则集清单、条目数和来源都写在那里。
 
 中国 IP 统一发布为 `cnip`。它取以下来源的并集，分别聚合 IPv4 和 IPv6，不引入源列表之外的地址：
 
@@ -94,6 +115,10 @@ sing-box 侧 `format` 必须是 `binary`。`release` 分支是生成物，**不�
 - [Sukka](https://ruleset.skk.moe/) 的 `china_ip` 和 `china_ip_ipv6`，直接复用构建时克隆的文件，不再单独发布。
 
 [IPdeny 版权声明](rulesets/licenses/IPdeny-Copyrights.txt)和 [Sukka 署名与许可](rulesets/licenses/CNIP-Sukka-Attribution.txt)随产物一同发布。客户端原有的 `cnip` 地址不变；若另外引用过 `china_ip` 或 `china_ip_ipv6`，请改用对应格式的 `cnip`。
+
+中国域名 `cn` 同样取并集：DustinWin `cn.list` + [blackmatrix7](https://github.com/blackmatrix7/ios_rule_script)
+`ChinaMax_Domain_For_Clash.txt`（GPL-2.0，仅域名）+ [felixonmars/dnsmasq-china-list](https://github.com/felixonmars/dnsmasq-china-list)
+（WTFPL v2）+ MetaCubeX `geolocation-cn`，用来替代原先引用的 Loon/kelee 规则集。
 
 ## 凭据怎么处理
 
@@ -127,6 +152,12 @@ Sub-Store →「订阅」→ 左上角 ➕ → 导入本地配置 → 选 `subst
 客户端里填 `https://raw.githubusercontent.com/Seameee/Proxyconfigs/refs/heads/main/configs/shadowrocket/Shadowrocket.conf`，
 之后靠配置内的 `update-url` 自更新。
 
+### Egern
+
+`configs/egern/Egern.yaml` 里订阅地址是占位符 `<SUBSCRIPTION_URL>`，把
+`policy_groups` → `PersonalSub.urls` 换成自己的订阅链接（其余配置不需要改）后导入 Egern。
+MITM / 模块 / 小组件这些 Egern 侧自定义内容没有写进仓库，文件末尾留了注释示例。
+
 ## 迁移说明
 
 | 原位置 | 现位置 |
@@ -142,6 +173,6 @@ Sub-Store →「订阅」→ 左上角 ➕ → 导入本地配置 → 选 `subst
 
 ## 致谢
 
-- 规则：[SukkaLab/ruleset.skk.moe](https://github.com/SukkaLab/ruleset.skk.moe)、[DustinWin/ruleset_geodata](https://github.com/DustinWin/ruleset_geodata)、[666OS/rules](https://github.com/666OS/rules)、[QuixoticHeart/rule-set](https://github.com/QuixoticHeart/rule-set)、[MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)
+- 规则：[SukkaLab/ruleset.skk.moe](https://github.com/SukkaLab/ruleset.skk.moe)、[DustinWin/ruleset_geodata](https://github.com/DustinWin/ruleset_geodata)、[666OS/rules](https://github.com/666OS/rules)、[QuixoticHeart/rule-set](https://github.com/QuixoticHeart/rule-set)、[MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)、[blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script)、[felixonmars/dnsmasq-china-list](https://github.com/felixonmars/dnsmasq-china-list)
 - 图标：[Orz-3/mini](https://github.com/Orz-3/mini)、[Koolson/Qure](https://github.com/Koolson/Qure)
 - 脚本：[xream/scripts](https://github.com/xream/scripts)、[Keywos/rule](https://github.com/Keywos/Rule)、[Repcz/Tool](https://github.com/Repcz/Tool)

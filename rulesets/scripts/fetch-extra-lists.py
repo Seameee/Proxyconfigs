@@ -2,19 +2,10 @@
 """下载第三方规则列表并规范成纯文本，合并进 .output/{domainset,ip}。
 
 格式统一为：域名列表 `+.example.com`（后缀）/ `example.com`（精确），IP 列表 `1.2.3.0/24`。
-后续由 convert.sh 统一生成 .mrs / .srs / .list。
+后续由 convert.sh 统一生成 .mrs / .srs / .list / .yaml（Egern）。
 
-来源：
-  DustinWin/ruleset_geodata@mihomo-ruleset  —— ads/ai/apple-cn/cn/fakeip-filter/media/microsoft-cn/
-                                               private/proxy/trackerslist/cnip/privateip/telegramip/netflixip
-  666OS/rules@geo                          —— site/google.txt、site/telegram.txt、ip/google.txt
-  666OS/rules@release                      —— mihomo/domain/{Telegram,Emby}.txt（他们仓库生成好的文本，
-                                               比 geo 分支多 18 条 Telegram 域名）
-  QuixoticHeart/rule-set@ruleset           —— meta/{domain,ipcidr}/{google,googlefcm}.list（两份合并成 google 一条）
-  MetaCubeX/meta-rules-dat@meta            —— geo/geosite/nodeseek.list、geo/geosite/category-speedtest.list
-                                               geo/geoip/netflix.list（mediaip 合并源之一）
-  IPdeny                                  —— 中国聚合 IPv4 / IPv6 网段（补充 cnip）
-  SukkaLab/ruleset.skk.moe                 —— 复用已克隆的 china_ip / china_ip_ipv6（补充 cnip）
+来源清单在 sources.py（与 release README 生成器 emit-readme.py 共用）。
+另外还会生成派生规则集 speedtest-cn（从 speedtest + category-speedtest 里筛 .cn）。
 """
 
 import argparse
@@ -22,63 +13,20 @@ import ipaddress
 from itertools import chain
 import os
 from pathlib import Path
+import re
 import shutil
 import sys
 import urllib.error
 import urllib.parse
 import urllib.request
 
-DUSTIN = 'https://raw.githubusercontent.com/DustinWin/ruleset_geodata/mihomo-ruleset'
-R666 = 'https://raw.githubusercontent.com/666OS/rules/geo'
-R666_REL = 'https://raw.githubusercontent.com/666OS/rules/release'
-QH = 'https://raw.githubusercontent.com/QuixoticHeart/rule-set/ruleset/meta'
-META = 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite'
-META_GEOIP = 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip'
-
-DOMAIN_SOURCES = [
-    ('ads', f'{DUSTIN}/ads.list'),
-    ('ai', f'{DUSTIN}/ai.list'),
-    ('apple-cn', f'{DUSTIN}/apple-cn.list'),
-    ('category-speedtest', f'{META}/category-speedtest.list'),
-    ('cn', f'{DUSTIN}/cn.list'),
-    ('emby', f'{R666_REL}/mihomo/domain/Emby.txt'),
-    ('fakeip-filter', f'{DUSTIN}/fakeip-filter.list'),
-    ('google', [f'{QH}/domain/google.list', f'{QH}/domain/googlefcm.list']),
-    ('media', f'{DUSTIN}/media.list'),
-    ('microsoft-cn', f'{DUSTIN}/microsoft-cn.list'),
-    ('nodeseek', f'{META}/nodeseek.list'),
-    ('private', f'{DUSTIN}/private.list'),
-    ('proxy', f'{DUSTIN}/proxy.list'),
-    ('telegram', f'{R666_REL}/mihomo/domain/Telegram.txt'),
-    ('trackerslist', f'{DUSTIN}/trackerslist.list'),
-]
-
-BM7 = 'https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash'
-IPDENY = 'https://www.ipdeny.com'
-
-CNIP_SOURCES = [
-    (f'{DUSTIN}/cnip.list', {4, 6}),
-    (f'{IPDENY}/ipblocks/data/aggregated/cn-aggregated.zone', {4}),
-    (f'{IPDENY}/ipv6/ipaddresses/aggregated/cn-aggregated.zone', {6}),
-]
-SUKKA_CNIP_SOURCES = [
-    ('ip/china_ip.txt', {4}),
-    ('ip/china_ip_ipv6.txt', {6}),
-]
-
-IP_SOURCES = [
-    ('google', [f'{QH}/ipcidr/google.list', f'{BM7}/GoogleFCM/GoogleFCM.list']),
-    # 流媒体 IP：合并 Netflix 来源和 GlobalMedia 的 IP-CIDR 条目
-    ('mediaip', [
-        f'{QH}/ipcidr/netflix.list',
-        f'{R666}/ip/netflix.txt',
-        f'{DUSTIN}/netflixip.list',
-        f'{META_GEOIP}/netflix.list',
-        f'{BM7}/GlobalMedia/GlobalMedia.list',
-    ]),
-    ('privateip', f'{DUSTIN}/privateip.list'),
-    ('telegramip', f'{DUSTIN}/telegramip.list'),
-]
+from sources import (
+    CNIP_SOURCES,
+    DOMAIN_SOURCES,
+    FELIX,
+    IP_SOURCES,
+    SUKKA_CNIP_SOURCES,
+)
 
 ALLOWED_SCHEMES = ('https',)
 
@@ -115,8 +63,25 @@ def normalize_domain(text):
             line = line.split(',', 1)[1].strip()
         elif line.startswith('.'):
             line = '+' + line
-        if '.' not in line:
+        if '.' not in line or any(ch in line for ch in ' \t/'):
             continue
+        if line not in seen:
+            seen.add(line)
+            out.append(line)
+    return out
+
+
+def normalize_dnsmasq(text):
+    """dnsmasq-china-list：`server=/example.com/114.114.114.114` → `+.example.com`。"""
+    seen, out = set(), []
+    for raw in text.splitlines():
+        match = re.match(r'^\s*server=/([^/]+)/\S+\s*$', raw)
+        if not match:
+            continue
+        domain = match.group(1).strip()
+        if '.' not in domain:
+            continue
+        line = '+.' + domain
         if line not in seen:
             seen.add(line)
             out.append(line)
@@ -143,9 +108,9 @@ def normalize_ip(text):
 
 
 def build_cnip(sukka_root):
-    remote = ((url, fetch(url), versions) for url, versions in CNIP_SOURCES)
+    remote = ((url, fetch(url), versions) for _, url, versions in CNIP_SOURCES)
     local = ((str(sukka_root / relative), (sukka_root / relative).read_text(encoding='utf-8'), versions)
-             for relative, versions in SUKKA_CNIP_SOURCES)
+             for _, relative, versions in SUKKA_CNIP_SOURCES)
     by_version = {4: [], 6: []}
     for source, text, expected_versions in chain(remote, local):
         networks = [ipaddress.ip_network(line, strict=False)
@@ -169,6 +134,24 @@ def write_list(path, entries):
         raise SystemExit(f'cannot write {path}: {exc}') from exc
 
 
+def build_speedtest_cn(output):
+    """从已生成的 speedtest / category-speedtest 里筛出 .cn 域名，供国内测速直连。"""
+    entries, seen = [], set()
+    for name in ('speedtest', 'category-speedtest'):
+        path = Path(output) / 'domainset' / f'{name}.txt'
+        if not path.exists():
+            continue
+        for line in path.read_text(encoding='utf-8').splitlines():
+            line = line.strip()
+            if line.endswith('.cn') and line not in seen:
+                seen.add(line)
+                entries.append(line)
+    if not entries:
+        raise SystemExit('speedtest-cn: no .cn entries found in speedtest sets')
+    write_list(f'{output}/domainset/speedtest-cn.txt', entries)
+    print(f'  domainset/speedtest-cn.txt: {len(entries)} entries（派生）')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--output', required=True, help='.output 目录')
@@ -187,14 +170,22 @@ def main():
         ('domainset', DOMAIN_SOURCES, normalize_domain),
         ('ip', IP_SOURCES, normalize_ip),
     ):
-        for name, urls in sources:
-            text = '\n'.join(fetch(u) for u in ([urls] if isinstance(urls, str) else urls))
-            entries = normalizer(text)
+        for name, entries_src in sources:
+            entries, seen = [], set()
+            for _label, url in entries_src:
+                text = fetch(url)
+                norm = normalize_dnsmasq if url == FELIX else normalizer
+                for entry in norm(text):
+                    if entry not in seen:
+                        seen.add(entry)
+                        entries.append(entry)
             if not entries:
                 raise SystemExit(f'empty list: {name}')
             write_list(f'{args.output}/{folder}/{name}.txt', entries)
             print(f'  {folder}/{name}.txt: {len(entries)} entries')
             total += 1
+
+    build_speedtest_cn(args.output)
     print(f'fetched {total} lists')
 
 
