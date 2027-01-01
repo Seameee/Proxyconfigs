@@ -37,6 +37,7 @@ DOMAIN_SOURCES = [
     ('ads', [(D_DUSTIN, f'{DUSTIN}/ads.list')]),
     ('ai', [(D_DUSTIN, f'{DUSTIN}/ai.list')]),
     ('apple-cn', [(D_DUSTIN, f'{DUSTIN}/apple-cn.list')]),
+    # 测速相关：这几个只作为 speedtest-cn / speedtest-intl 的输入，不单独发布
     ('category-speedtest', [(D_META, f'{META}/category-speedtest.list')]),
     # cn 取四个来源的并集：DustinWin 的 cn（现基线）+ blackmatrix7 ChinaMax 域名表
     # + dnsmasq-china-list（国内加速域名）+ MetaCubeX geolocation-cn

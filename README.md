@@ -129,13 +129,12 @@ release 根目录还有一份自动生成的 `README.md`，规则集清单、条
   `speedtest.jsqiuying.com`、`speedtest1.online.sh.cn`；
 - `domainset/speedtest-intl` —— 国外测速，走「手动选择」。上面三个测速集去掉 `.cn` 站点后的全部条目。
 
-合并前的来源规则集仍会生成，供上面两份派生使用：
+这两份的输入有三个，构建时抓取但**不发布到 release**：
 
-- `domainset/category-speedtest` —— v2fly/MetaCubeX 的商业测速站点（fast.com、speedtest.net、
-  ooklaserver.net、nperf、speedof.me 等）；
-- `domainset/speedtest` —— Sukka 的测速域名列表；
-- `domainset/speedtest-servers` —— [SukkaW/speedtest-net-servers](https://github.com/SukkaW/speedtest-net-servers)
-  （MIT，每日采集）的 Ookla 服务器域名约 1800 条。
+- v2fly/MetaCubeX 的商业测速站点（fast.com、speedtest.net、ooklaserver.net、nperf、speedof.me 等）；
+- Sukka 的测速域名列表；
+- [SukkaW/speedtest-net-servers](https://github.com/SukkaW/speedtest-net-servers)（MIT，每日采集）的
+  Ookla 服务器域名约 1800 条。
 
 各配置在这两份规则集后面还跟一条 `DOMAIN-KEYWORD,speedtest`（Egern 为 `domain_keyword` 规则，
 sing-box 为 `domain_keyword`），用来兜住没被任何列表枚举到的 `*.speedtest.*` 服务器。

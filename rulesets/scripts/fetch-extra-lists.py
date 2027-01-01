@@ -205,6 +205,12 @@ def build_speedtest_sets(output):
         raise SystemExit('speedtest sets: empty result')
     write_list(f'{output}/domainset/speedtest-cn.txt', cn_entries)
     write_list(f'{output}/domainset/speedtest-intl.txt', intl_entries)
+    # 三个源集只是派生输入，不发布，删掉免得 release 里留一份没人引用的产物
+    for name in ('category-speedtest', 'speedtest', 'speedtest-servers'):
+        try:
+            os.remove(Path(output) / 'domainset' / f'{name}.txt')
+        except FileNotFoundError:
+            pass
     print(f'  domainset/speedtest-cn.txt: {len(cn_entries)} entries（派生）')
     print(f'  domainset/speedtest-intl.txt: {len(intl_entries)} entries（派生）')
 
