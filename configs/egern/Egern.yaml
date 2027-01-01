@@ -377,16 +377,6 @@ policy_groups:
       icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/CN.png
 
 rules:
-  # 屏蔽 QUIC（mihomo: AND,((NETWORK,udp),(DST-PORT,443)),REJECT）
-  - and:
-      name: 屏蔽 QUIC
-      match:
-        - protocol:
-            match: udp
-        - dest_port:
-            match: '443'
-      policy: REJECT
-
   # 屏蔽 STUN
   - protocol:
       name: 屏蔽 STUN
