@@ -415,7 +415,17 @@
         "outbound": "人工智能"
       },
       {
-        "rule_set": "category-speedtest",
+        "rule_set": "speedtest-cn",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "speedtest-intl",
+        "outbound": "手动选择"
+      },
+      {
+        "domain_keyword": [
+          "speedtest"
+        ],
         "outbound": "手动选择"
       },
       {
@@ -521,10 +531,18 @@
         "update_interval": "12h"
       },
       {
-        "tag": "category-speedtest",
+        "tag": "speedtest-cn",
         "type": "remote",
         "format": "binary",
-        "url": "https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/category-speedtest.srs",
+        "url": "https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/speedtest-cn.srs",
+        "download_detour": "direct",
+        "update_interval": "12h"
+      },
+      {
+        "tag": "speedtest-intl",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/speedtest-intl.srs",
         "download_detour": "direct",
         "update_interval": "12h"
       },

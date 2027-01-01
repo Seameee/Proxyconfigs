@@ -189,14 +189,22 @@ rule-providers:
     proxy: DIRECT
     url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/apple-cn.mrs
     path: ./rule_set/apple-cn.mrs
-  category-speedtest:
+  speedtest-cn:
     type: http
     behavior: domain
     format: mrs
     interval: 43200
     proxy: DIRECT
-    url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/category-speedtest.mrs
-    path: ./rule_set/category-speedtest.mrs
+    url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/speedtest-cn.mrs
+    path: ./rule_set/speedtest-cn.mrs
+  speedtest-intl:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 43200
+    proxy: DIRECT
+    url: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/speedtest-intl.mrs
+    path: ./rule_set/speedtest-intl.mrs
   cn:
     type: http
     behavior: domain
@@ -345,7 +353,9 @@ rules:
   - AND,((NETWORK,udp),(DST-PORT,443)),REJECT
   - RULE-SET,ads,REJECT
   - RULE-SET,ai,人工智能
-  - RULE-SET,category-speedtest,手动选择
+  - RULE-SET,speedtest-cn,DIRECT
+  - RULE-SET,speedtest-intl,手动选择
+  - DOMAIN-KEYWORD,speedtest,手动选择
   - RULE-SET,media,国外媒体
   - RULE-SET,emby,国外媒体
   - RULE-SET,telegram,电报信息

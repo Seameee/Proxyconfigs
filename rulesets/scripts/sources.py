@@ -95,8 +95,10 @@ SUKKA_CNIP_SOURCES = [
 
 # 纯文本之外还要额外生成的派生规则集，以及其来源说明（README 用）
 DERIVED_SOURCES = {
-    'speedtest-cn': '从 speedtest / category-speedtest / speedtest-servers 筛出的 .cn 站点，'
+    'speedtest-cn': '国内测速：从 category-speedtest / speedtest / speedtest-servers 筛出的 .cn 站点，'
                     '另补泰尔网测（全球网测）CDN duoweisoft.com 与几家运营商测速主机',
+    'speedtest-intl': '国外测速：category-speedtest + SukkaLab/ruleset.skk.moe speedtest + '
+                      'SukkaW/speedtest-net-servers 合并，剔除 .cn 站点',
 }
 # 派生 speedtest-cn 时额外补入的国内测速域（按后缀 / 按精确主机）
 CN_SPEEDTEST_EXTRA = [
@@ -116,8 +118,8 @@ def labels_for(name, folder):
     """返回某规则集在 README 里的来源描述列表。"""
     if folder == 'ip' and name == 'cnip':
         return CNIP_LABELS
-    if folder == 'domainset' and name == 'speedtest-cn':
-        return [DERIVED_SOURCES['speedtest-cn']]
+    if folder == 'domainset' and name in DERIVED_SOURCES:
+        return [DERIVED_SOURCES[name]]
     if folder == 'domainset':
         table = DOMAIN_SOURCES
     elif folder == 'ip':

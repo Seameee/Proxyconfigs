@@ -1,16 +1,8 @@
 # Egern 配置
 #
-# 分组与规则对齐 configs/mihomo/mihomo-smart.yaml（同一套 25 个策略组、同一套规则顺序）：
-# 节点筛选组用 Egern 的 smart（智能选优）对应 mihomo 的 type: smart + uselightgbm，
-# 落地选择用 fallback、节点轮询用 load_balance(round_robin)、其余 select。
-# 规则集全部引用本仓库 release 分支的 Egern 原生 YAML（*.yaml）。
-# 与 mihomo 的差异：
-#   - 没有 MITM / 模块 / 小组件（Egern 侧的自定义内容，不放这里，文末有注释示例）
-#   - 不加载 MMDB：不用 geoip / asn 数据库，中国 IP 走 ip/cnip.yaml
-#   - 订阅地址是占位符 <SUBSCRIPTION_URL>，导入前换成自己的订阅链接
-#   - 少量 Egern 专属规则（欧易、javdb、测速关键词等）在 rules 里用注释标出
-#
-# 日志/实测：iOS 27.3 + egern 2.23.0
+# 分组与规则对齐 configs/mihomo/mihomo-smart.yaml：13 个节点筛选组用 smart（智能选优），
+# 落地选择用 fallback，节点轮询用 load_balance(round_robin)，其余 select；
+# 规则集引用本仓库 release 分支的 Egern 原生 YAML，订阅地址是占位符 <SUBSCRIPTION_URL>。
 
 ipv6: true
 use_cellular_with_wifi: when_wifi_is_poor
@@ -66,7 +58,7 @@ dns:
   public_ip_lookup_url: https://cdid.c-ctrip.com/model-poc2/h
 
 policy_groups:
-  # ── 订阅容器：下面所有带 filter 的组都从它展开（flatten），和旧配置同一套写法 ──
+  # ── 订阅容器 ──
   - external:
       name: PersonalSub
       type: select
@@ -89,7 +81,7 @@ policy_groups:
         - DIRECT
       icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/Global.png
 
-  # ── 节点筛选组（对应 mihomo 的 url-test / fallback / load-balance + filter） ──
+  # ── 节点筛选组 ──
   - select:
       name: 手动选择
       policies:
@@ -163,7 +155,7 @@ policy_groups:
       hidden: true
       icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/Roundrobin.png
 
-  # ── 服务组（和 mihomo 完全一致的子策略顺序） ──
+  # ── 服务组 ──
   - select:
       name: 电报信息
       policies:
@@ -399,7 +391,6 @@ rules:
             match: '443'
       policy: REJECT
 
-  # ── 以下顺序与 mihomo.yaml 一致；标注 [Egern 专属] 的只在 Egern 侧保留 ──
   - rule_set:
       name: 广告拦截
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/ads.yaml
@@ -410,38 +401,19 @@ rules:
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/ai.yaml
       policy: 人工智能
       update_interval: 43200
-  # [Egern 专属] 测速：国内站点直连（全球网测 / 泰尔网测 cnspeedtest.cn、duoweisoft.com、speedtest.cn、高校测速等）
   - rule_set:
-      name: 国内测速
+      name: 测速 国内
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/speedtest-cn.yaml
       policy: DIRECT
       update_interval: 43200
-  # [Egern 专属] 测速：Ookla 服务器域名（SukkaW/speedtest-net-servers 每日采集，替代旧 SpeedtestInternational.lsr 1.8 万条）
   - rule_set:
-      name: Ookla 服务器
-      match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/speedtest-servers.yaml
+      name: 测速 国外
+      match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/speedtest-intl.yaml
       policy: 手动选择
       update_interval: 43200
-  # mihomo 基准：商业测速站点（含 fast.com / speedtest.net / ooklaserver.net / nperf 等）
-  - rule_set:
-      name: 测速站点
-      match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/category-speedtest.yaml
-      policy: 手动选择
-      update_interval: 43200
-  # [Egern 专属] 测速：通用测速域名（Sukka 的 speedtest 列表，含其他测速服务器）
-  - rule_set:
-      name: 测速
-      match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/speedtest.yaml
-      policy: 手动选择
-      update_interval: 43200
-  # [Egern 专属] 测速：域名里带 speedtest 的全走手动选择，兜住没被上面列表收录的 Ookla 服务器
   - domain_keyword:
       name: 测速关键词
       match: speedtest
-      policy: 手动选择
-  - user_agent:
-      name: 测速 UA
-      match: 'SpeedTest*'
       policy: 手动选择
   - rule_set:
       name: 国外媒体
@@ -489,7 +461,7 @@ rules:
       policy: 节点选择
       update_interval: 43200
 
-  # ── [Egern 专属] 小站点单列，方便在手机 UI 里单独改走向（mihomo 侧不拆这些组） ──
+  # ── 站点 ──
   - rule_set:
       name: 欧易 OKX
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/okx.yaml
@@ -556,34 +528,3 @@ rules:
 
   - default:
       policy: 节点选择
-
-# Egern 侧的自定义内容（旧配置里的 MITM / 模块 / 小组件）没有搬过来，需要时自己加回去：
-#
-# mitm:
-#   ca_p12: <你的 CA>
-#   ca_passphrase: <口令>
-#
-# modules:
-#   - url: https://raw.githubusercontent.com/Seameee/egern-ikuuu/main/ikuuu-checkin.yaml
-#     enabled: true
-#   # ... 旧配置里的其余模块
-#
-# scriptings:
-#   - generic:
-#       name: 订阅信息
-#       script_url: https://raw.githubusercontent.com/pronounAI/Egern/refs/heads/main/Subscription-Widget.js
-#       env:
-#         SUBSCRIPTION_URL: '<SUBSCRIPTION_URL>'
-#   - generic:
-#       name: 网速测试
-#       script_url: https://raw.githubusercontent.com/BiaoerD/Enern-/main/NetSpeed_Widget_10s.js
-#   - generic:
-#       name: 网络诊断
-#       script_url: https://raw.githubusercontent.com/xcgtb/Egern-Widgets/main/Network-Pro.js
-# widgets:
-#   - name: 订阅信息
-#     script_name: 订阅信息
-#   - name: 网速测试
-#     script_name: 网速测试
-#   - name: 网络诊断
-#     script_name: 网络诊断

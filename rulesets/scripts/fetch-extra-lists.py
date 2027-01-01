@@ -5,7 +5,7 @@
 后续由 convert.sh 统一生成 .mrs / .srs / .list / .yaml（Egern）。
 
 来源清单在 sources.py（与 release README 生成器 emit-readme.py 共用）。
-另外还会生成派生规则集 speedtest-cn（从 speedtest + category-speedtest 里筛 .cn）。
+另外还会把测速类规则集合并成派生规则集 speedtest-cn（国内）与 speedtest-intl（国外）。
 """
 
 import argparse
@@ -168,31 +168,45 @@ def write_list(path, entries):
         raise SystemExit(f'cannot write {path}: {exc}') from exc
 
 
-def build_speedtest_cn(output):
-    """从已生成的测速类规则集里筛出 .cn 域名，供国内测速直连。"""
-    entries, seen = [], set()
-    for name in ('speedtest', 'category-speedtest', 'speedtest-servers'):
+def build_speedtest_sets(output):
+    """把测速类规则集合并成国内 / 国外两份。
+
+    speedtest-cn   国内测速（客户端直连）：上面几个测速集里的 .cn 站点 + 运营商测速主机
+    speedtest-intl 国外测速（客户端走手动选择）：其余全部条目
+    """
+    cn_entries, intl_entries = [], []
+    seen_cn, seen_intl = set(), set()
+    for name in ('category-speedtest', 'speedtest', 'speedtest-servers'):
         path = Path(output) / 'domainset' / f'{name}.txt'
         if not path.exists():
             continue
         for line in path.read_text(encoding='utf-8').splitlines():
             line = line.strip()
-            if line.endswith('.cn') and line not in seen:
-                seen.add(line)
-                entries.append(line)
+            if not line:
+                continue
+            domain = line[2:] if line.startswith('+.') else line.lstrip('.').lstrip('+')
+            if domain.endswith('.cn'):
+                if line not in seen_cn:
+                    seen_cn.add(line)
+                    cn_entries.append(line)
+            elif line not in seen_intl:
+                seen_intl.add(line)
+                intl_entries.append(line)
     for extra in CN_SPEEDTEST_EXTRA:
         line = '+.' + extra
-        if line not in seen:
-            seen.add(line)
-            entries.append(line)
+        if line not in seen_cn:
+            seen_cn.add(line)
+            cn_entries.append(line)
     for host in CN_SPEEDTEST_EXACT:
-        if host not in seen:
-            seen.add(host)
-            entries.append(host)
-    if not entries:
-        raise SystemExit('speedtest-cn: no entries found in speedtest sets')
-    write_list(f'{output}/domainset/speedtest-cn.txt', entries)
-    print(f'  domainset/speedtest-cn.txt: {len(entries)} entries（派生）')
+        if host not in seen_cn:
+            seen_cn.add(host)
+            cn_entries.append(host)
+    if not cn_entries or not intl_entries:
+        raise SystemExit('speedtest sets: empty result')
+    write_list(f'{output}/domainset/speedtest-cn.txt', cn_entries)
+    write_list(f'{output}/domainset/speedtest-intl.txt', intl_entries)
+    print(f'  domainset/speedtest-cn.txt: {len(cn_entries)} entries（派生）')
+    print(f'  domainset/speedtest-intl.txt: {len(intl_entries)} entries（派生）')
 
 
 def main():
@@ -233,7 +247,7 @@ def main():
             print(f'  {folder}/{name}.txt: {len(entries)} entries')
             total += 1
 
-    build_speedtest_cn(args.output)
+    build_speedtest_sets(args.output)
     print(f'fetched {total} lists')
 
 

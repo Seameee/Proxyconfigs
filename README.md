@@ -85,8 +85,8 @@ Egern 侧是手写（不能像 YAML 锚点那样复用），差异都在 `config
    `download.txt` 追加几条自定义域名；
 3. `fetch-extra-lists.py` 按 `sources.py` 再拉一批第三方列表（DustinWin / 666OS / MetaCubeX /
    blackmatrix7 / felixonmars / SukkaW speedtest-net-servers，清单与说明都在 `sources.py`），
-   统一成 `+.example.com` / `1.2.3.0/24` 的纯文本；派生 `speedtest-cn`（国内测速直连：各国测速集里
-   的 `.cn` 域名 + 泰尔网测/全球网测的 `duoweisoft.com`）；
+   统一成 `+.example.com` / `1.2.3.0/24` 的纯文本；再把测速类规则集合并成两份派生集：
+   `speedtest-cn`（国内）和 `speedtest-intl`（国外）；
 4. 对 `domainset` / `ip` / `non_ip` 每个 txt 生成四种产物：
    - `.mrs` —— mihomo（`mihomo convert-ruleset`）
    - `.srs` —— sing-box（`sing-box rule-set compile`）
@@ -121,13 +121,24 @@ release 根目录还有一份自动生成的 `README.md`，规则集清单、条
 `ChinaMax_Domain_For_Clash.txt`（GPL-2.0，仅域名）+ [felixonmars/dnsmasq-china-list](https://github.com/felixonmars/dnsmasq-china-list)
 （WTFPL v2）+ MetaCubeX `geolocation-cn`，用来替代原先引用的 Loon/kelee 规则集。
 
-测速相关规则集：
+测速规则集合并成两份，客户端只引用这两个（顺序：国内在前）：
 
+- `domainset/speedtest-cn` —— 国内测速，走 DIRECT。来自 `category-speedtest` / `speedtest` /
+  `speedtest-servers` 里的 `.cn` 站点，另补泰尔网测（=全球网测 cnspeedtest）的下载 CDN
+  `duoweisoft.com`、江苏电信 `speedtest.jsinfo.net`、联通 `unicomtest.com`、
+  `speedtest.jsqiuying.com`、`speedtest1.online.sh.cn`；
+- `domainset/speedtest-intl` —— 国外测速，走「手动选择」。上面三个测速集去掉 `.cn` 站点后的全部条目。
+
+合并前的来源规则集仍会生成，供上面两份派生使用：
+
+- `domainset/category-speedtest` —— v2fly/MetaCubeX 的商业测速站点（fast.com、speedtest.net、
+  ooklaserver.net、nperf、speedof.me 等）；
+- `domainset/speedtest` —— Sukka 的测速域名列表；
 - `domainset/speedtest-servers` —— [SukkaW/speedtest-net-servers](https://github.com/SukkaW/speedtest-net-servers)
-  （MIT，每日采集）的 Ookla 服务器域名约 1800 条；
-- `domainset/speedtest` —— Sukka 的测速域名列表；`domainset/category-speedtest` —— 商业测速站点；
-- `domainset/speedtest-cn` —— 从上面几个里筛出的 `.cn` 站点，另补泰尔网测（=全球网测 cnspeedtest）的
-  下载 CDN `duoweisoft.com`，客户端里应放在测速规则最前面按 DIRECT 处理。
+  （MIT，每日采集）的 Ookla 服务器域名约 1800 条。
+
+各配置在这两份规则集后面还跟一条 `DOMAIN-KEYWORD,speedtest`（Egern 为 `domain_keyword` 规则，
+sing-box 为 `domain_keyword`），用来兜住没被任何列表枚举到的 `*.speedtest.*` 服务器。
 
 ## 凭据怎么处理
 
