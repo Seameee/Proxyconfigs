@@ -1,6 +1,8 @@
 # Egern 配置
 #
-# 分组与规则对齐 configs/mihomo/mihomo.yaml（同一套 25 个策略组、同一套规则顺序），
+# 分组与规则对齐 configs/mihomo/mihomo-smart.yaml（同一套 25 个策略组、同一套规则顺序）：
+# 节点筛选组用 Egern 的 smart（智能选优）对应 mihomo 的 type: smart + uselightgbm，
+# 落地选择用 fallback、节点轮询用 load_balance(round_robin)、其余 select。
 # 规则集全部引用本仓库 release 分支的 Egern 原生 YAML（*.yaml）。
 # 与 mihomo 的差异：
 #   - 没有 MITM / 模块 / 小组件（Egern 侧的自定义内容，不放这里，文末有注释示例）
@@ -96,14 +98,12 @@ policy_groups:
       filter: '^(?=.*(.))(?!.*((?i)群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|(\b(USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author)\b|(\d{4}-\d{2}-\d{2}|\d+G)))).*$'
       hidden: false
       icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/Static.png
-  - auto_test:
+  - smart:
       name: 常用节点
       policies:
         - PersonalSub
       flatten: true
       filter: '^(?!.*(IEPL|Relay)).*(OWN).*$'
-      interval: 300
-      tolerance: 30
       hidden: false
       icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bypass.png
   - select:
@@ -119,34 +119,28 @@ policy_groups:
         - 德国节点
         - 台湾节点
       icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/Urltest.png
-  - auto_test:
+  - smart:
       name: 省流选择
       policies:
         - PersonalSub
       flatten: true
       filter: '^(?=.*((\s|-)0\.[0-9](×|x|X)|低倍率|省流))^(?!.*(落地|家宽|自建|Landing)).*$'
-      interval: 300
-      tolerance: 30
       hidden: true
       icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/Urltest.png
-  - auto_test:
+  - smart:
       name: 高级选择
       policies:
         - PersonalSub
       flatten: true
       filter: '^(?=.*((?i)(\s|-)(([1-9](\.\d+)?)(×|x|X))|专线|专用|高级|急速|高倍率|IEPL|IPLC|AIA|CTM|CC|iepl|iplc|aia|ctm|cc|Advance))^(?!.*(落地|家宽|自建|Landing)).*$'
-      interval: 300
-      tolerance: 30
       hidden: true
       icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/Urltest.png
-  - auto_test:
+  - smart:
       name: 中继选择
       policies:
         - PersonalSub
       flatten: true
       filter: '^(?=.*((IEPL|IPLC|Relay)))^(?!.*(网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$'
-      interval: 300
-      tolerance: 30
       hidden: false
       icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/Final.png
   - fallback:
@@ -321,94 +315,76 @@ policy_groups:
       icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/Streaming.png
 
   # ── 地区组 ──
-  - auto_test:
+  - smart:
       name: 香港节点
       policies:
         - PersonalSub
       flatten: true
       filter: '^(?=.*(香港|HK|Hong|🇭🇰))^(?!.*(网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$'
-      interval: 300
-      tolerance: 30
       hidden: true
       icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/HK.png
-  - auto_test:
+  - smart:
       name: 日本节点
       policies:
         - PersonalSub
       flatten: true
       filter: '^(?=.*(日本|JP|Japan|🇯🇵))^(?!.*(网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$'
-      interval: 300
-      tolerance: 30
       hidden: true
       icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/JP.png
-  - auto_test:
+  - smart:
       name: 韩国节点
       policies:
         - PersonalSub
       flatten: true
       filter: '^(?=.*(韩国|韓|KR|Korea|🇰🇷))^(?!.*(网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$'
-      interval: 300
-      tolerance: 30
       hidden: true
       icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/KR.png
-  - auto_test:
+  - smart:
       name: 狮城节点
       policies:
         - PersonalSub
       flatten: true
       filter: '^(?=.*(新加坡|狮城|SG|Singapore|🇸🇬))^(?!.*(网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$'
-      interval: 300
-      tolerance: 30
       hidden: true
       icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/SG.png
-  - auto_test:
+  - smart:
       name: 美国节点
       policies:
         - PersonalSub
       flatten: true
       filter: '^(?=.*(美国|US|United States|America|🇺🇸))^(?!.*(网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$'
-      interval: 300
-      tolerance: 30
       hidden: true
       icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/US.png
-  - auto_test:
+  - smart:
       name: 英国节点
       policies:
         - PersonalSub
       flatten: true
       filter: '^(?=.*(英国|UK|United Kingdom|🇬🇧))^(?!.*(网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$'
-      interval: 300
-      tolerance: 30
       hidden: true
       icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/UK.png
-  - auto_test:
+  - smart:
       name: 法国节点
       policies:
         - PersonalSub
       flatten: true
       filter: '^(?=.*(法国|FR|France|🇫🇷))^(?!.*(FRD|网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$'
-      interval: 300
-      tolerance: 30
       hidden: true
       icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/FR.png
-  - auto_test:
+  - smart:
       name: 德国节点
       policies:
         - PersonalSub
       flatten: true
       filter: '^(?=.*(德国|DE|Germany|🇩🇪))^(?!.*(网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$'
-      interval: 300
-      tolerance: 30
       hidden: true
       icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/DE.png
-  - auto_test:
+  - smart:
       name: 台湾节点
       policies:
         - PersonalSub
       flatten: true
       filter: '^(?=.*(台湾|TW|Taiwan|Wan|🇹🇼))^(?!.*(网站|地址|剩余|过期|时间|有效|网址|禁止|邮箱|发布|客服|订阅|节点|落地|家宽|自建|Landing)).*$'
-      interval: 300
-      tolerance: 30
       hidden: true
       icon: https://testingcf.jsdelivr.net/gh/Orz-3/mini@master/Color/CN.png
 
@@ -434,24 +410,31 @@ rules:
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/ai.yaml
       policy: 人工智能
       update_interval: 43200
-  - rule_set:
-      name: 测速站点
-      match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/category-speedtest.yaml
-      policy: 手动选择
-      update_interval: 43200
-  # [Egern 专属] 测速：国内站点直连（替代旧配置的 SpeedtestChina.lsr）
+  # [Egern 专属] 测速：国内站点直连（全球网测 / 泰尔网测 cnspeedtest.cn、duoweisoft.com、speedtest.cn、高校测速等）
   - rule_set:
       name: 国内测速
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/speedtest-cn.yaml
       policy: DIRECT
       update_interval: 43200
-  # [Egern 专属] 测速：通用测速域名（由 mihomo 已有规则 + speedtest 合并而来）
+  # [Egern 专属] 测速：Ookla 服务器域名（SukkaW/speedtest-net-servers 每日采集，替代旧 SpeedtestInternational.lsr 1.8 万条）
+  - rule_set:
+      name: Ookla 服务器
+      match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/speedtest-servers.yaml
+      policy: 手动选择
+      update_interval: 43200
+  # mihomo 基准：商业测速站点（含 fast.com / speedtest.net / ooklaserver.net / nperf 等）
+  - rule_set:
+      name: 测速站点
+      match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/category-speedtest.yaml
+      policy: 手动选择
+      update_interval: 43200
+  # [Egern 专属] 测速：通用测速域名（Sukka 的 speedtest 列表，含其他测速服务器）
   - rule_set:
       name: 测速
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/speedtest.yaml
       policy: 手动选择
       update_interval: 43200
-  # [Egern 专属] 测速：Ookla 服务器域名用关键词一条覆盖（替代旧 SpeedtestInternational.lsr 1.5 万条）
+  # [Egern 专属] 测速：域名里带 speedtest 的全走手动选择，兜住没被上面列表收录的 Ookla 服务器
   - domain_keyword:
       name: 测速关键词
       match: speedtest

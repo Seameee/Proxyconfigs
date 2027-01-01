@@ -33,6 +33,7 @@ LICENSE_NOTES = """\
 | [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat) | GPL-3.0 |
 | [blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script) | GPL-2.0 |
 | [felixonmars/dnsmasq-china-list](https://github.com/felixonmars/dnsmasq-china-list) | WTFPL v2 |
+| [SukkaW/speedtest-net-servers](https://github.com/SukkaW/speedtest-net-servers) | MIT |
 | [IPdeny](https://www.ipdeny.com/) | 见根目录 `IPdeny-Copyrights.txt` |
 
 IPdeny 的版权声明和 Sukka 的中国 IP 署名随产物放在根目录

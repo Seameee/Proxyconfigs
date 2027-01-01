@@ -19,6 +19,7 @@ META_GEOIP = 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/ge
 BM7 = 'https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash'
 BM7_CHINAMAX = f'{BM7}/ChinaMax/ChinaMax_Domain_For_Clash.txt'
 FELIX = 'https://raw.githubusercontent.com/felixonmars/dnsmasq-china-list/master/accelerated-domains.china.conf'
+SPEEDTEST_SERVERS = 'https://speedtest-net-servers.cdn.skk.moe/servers.json'
 IPDENY = 'https://www.ipdeny.com'
 
 D_DUSTIN = 'DustinWin/ruleset_geodata'
@@ -29,6 +30,7 @@ D_666 = '666OS/rules'
 D_BM7 = 'blackmatrix7/ios_rule_script'
 D_BM7_CHINAMAX = 'blackmatrix7/ios_rule_script ChinaMax（仅域名）'
 D_FELIX = 'felixonmars/dnsmasq-china-list'
+D_SUKKA_SERVERS = 'SukkaW/speedtest-net-servers（Ookla 服务器 JSON）'
 
 # 规则集名 -> [(说明, url)]，输出到 .output/domainset/<name>.txt
 DOMAIN_SOURCES = [
@@ -56,6 +58,7 @@ DOMAIN_SOURCES = [
     ('private', [(D_DUSTIN, f'{DUSTIN}/private.list')]),
     ('proxy', [(D_DUSTIN, f'{DUSTIN}/proxy.list')]),
     ('javdb', [(D_META, f'{META}/javdb.list')]),
+    ('speedtest-servers', [(D_SUKKA_SERVERS, SPEEDTEST_SERVERS)]),
     ('telegram', [(D_666, f'{R666_REL}/mihomo/domain/Telegram.txt')]),
     ('tiktok', [(D_META, f'{META}/tiktok.list')]),
     ('okx', [(D_META, f'{META}/okx.list')]),
@@ -92,8 +95,11 @@ SUKKA_CNIP_SOURCES = [
 
 # 纯文本之外还要额外生成的派生规则集，以及其来源说明（README 用）
 DERIVED_SOURCES = {
-    'speedtest-cn': '从 speedtest + category-speedtest 中筛出的 .cn 站点',
+    'speedtest-cn': '从 speedtest / category-speedtest / speedtest-servers 筛出的 .cn 站点，'
+                    '另加泰尔网测（全球网测）CDN duoweisoft.com',
 }
+# 派生 speedtest-cn 时额外补入的国内测速域（按后缀）
+CN_SPEEDTEST_EXTRA = ['duoweisoft.com']
 
 CNIP_LABELS = [D_DUSTIN, 'IPdeny（cn-aggregated v4/v6）',
                'SukkaLab/ruleset.skk.moe china_ip、china_ip_ipv6']

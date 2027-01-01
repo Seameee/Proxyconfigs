@@ -52,7 +52,7 @@
 | sing-box/config.json | 没有 smart/fallback：节点组用 `urltest` | `release/*.srs` | 同上 |
 | sing-box/config-smart.json | MiChongs smart 分支：13 个节点组用 `type: smart`（`use_lightgbm`），1 个 `loadbalance`（节点轮询）、1 个 `urltest`，`selector` 不变 | 同上 | 同上 |
 | Shadowrocket | 没有 smart：节点组用 `url-test` | `release/*.list` | 同上 |
-| Egern | url-test → `auto_test`、fallback → `fallback`、load-balance → `load_balance`（`round_robin`）；另加 `PersonalSub` 订阅容器组，再分别带 `flatten` + 同一套 `filter` | `release/*.yaml`（Egern 原生规则集） | 223.5.5.5 + doh.pub（国内）/ 1.1.1.1 + 8.8.8.8（国外） |
+| Egern | 对齐 **mihomo-smart**：13 个节点筛选组用 `smart`（智能选优）、落地选择 `fallback`、节点轮询 `load_balance`（`round_robin`）、其余 `select`；另加 `PersonalSub` 订阅容器组，再分别带 `flatten` + 同一套 `filter` | `release/*.yaml`（Egern 原生规则集） | 223.5.5.5 + doh.pub（国内）/ 1.1.1.1 + 8.8.8.8（国外） |
 
 两份 mihomo 配置都用 YAML 锚点压缩：`&FilterHK` 这类过滤器锚点、`&Select`/`&Auto`/`&Fallback`/
 `&LoadBalance` 组模板，每个组压成一行 `{name: …, <<: *Auto, filter: *FilterHK, …}`。
@@ -60,7 +60,7 @@
 
 Egern 侧是手写（不能像 YAML 锚点那样复用），差异都在 `configs/egern/Egern.yaml` 头部注释里：
 不加载 MMDB（没有 `geoip_db_url` / `asn_db_url`，中国 IP 走 `ip/cnip.yaml`）、没有 MITM / 模块 /
-小组件、多几条 Egern 专属规则（测速关键词、okx / javdb / tiktok 单列）；订阅地址是占位符 `<SUBSCRIPTION_URL>`。
+小组件、多几条 Egern 专属规则（测速站点/关键词、okx / javdb / tiktok 单列）；订阅地址是占位符 `<SUBSCRIPTION_URL>`。
 
 ## 文件索引
 
@@ -71,7 +71,7 @@ Egern 侧是手写（不能像 YAML 锚点那样复用），差异都在 `config
 | `configs/sing-box/config.json` | sing-box 配置模板（规则用本仓库 srs）。**必须经 Sub-Store 的 `template.js` 注入节点后才可用**：分组里 `outbounds` 为空是故意的，直接拿去过 `sing-box check` 会报 `missing tags` | 在用 |
 | `configs/sing-box/config-smart.json` | MiChongs smart 分支版：节点组 `type: smart` + `use_lightgbm`，DNS/规则与 config.json 一致 | 在用 |
 | `configs/shadowrocket/Shadowrocket.conf` | Shadowrocket 配置，`update-url` 指本仓库 | 在用 |
-| `configs/egern/Egern.yaml` | Egern 配置（分组/规则对齐 mihomo，规则用 release 的 `.yaml` 规则集，无 MITM/模块） | 在用 |
+| `configs/egern/Egern.yaml` | Egern 配置（分组对齐 mihomo-smart：13 个 `smart` 组 + fallback + load_balance，规则用 release 的 `.yaml` 规则集，无 MITM/模块） | 在用 |
 | `substore/templates/mihomo.file.json` | Sub-Store 文件模板：拉 mihomo.yaml + 注入 provider | 在用 |
 | `substore/templates/sing-box.file.json` | Sub-Store 文件模板：以 config.json 为基准注入节点 | 在用 |
 | `substore/templates/collection.json` | 组合订阅模板（14 步处理链） | 在用 |
@@ -84,8 +84,9 @@ Egern 侧是手写（不能像 YAML 锚点那样复用），差异都在 `config
 2. 拉 `SukkaLab/ruleset.skk.moe`，清洗注释/空行，IP 规则去前缀与 `no-resolve`，
    `download.txt` 追加几条自定义域名；
 3. `fetch-extra-lists.py` 按 `sources.py` 再拉一批第三方列表（DustinWin / 666OS / MetaCubeX /
-   blackmatrix7 / felixonmars，清单与说明都在 `sources.py`），统一成 `+.example.com` /
-   `1.2.3.0/24` 的纯文本，并派生 `speedtest-cn`；
+   blackmatrix7 / felixonmars / SukkaW speedtest-net-servers，清单与说明都在 `sources.py`），
+   统一成 `+.example.com` / `1.2.3.0/24` 的纯文本；派生 `speedtest-cn`（国内测速直连：各国测速集里
+   的 `.cn` 域名 + 泰尔网测/全球网测的 `duoweisoft.com`）；
 4. 对 `domainset` / `ip` / `non_ip` 每个 txt 生成四种产物：
    - `.mrs` —— mihomo（`mihomo convert-ruleset`）
    - `.srs` —— sing-box（`sing-box rule-set compile`）
@@ -119,6 +120,14 @@ release 根目录还有一份自动生成的 `README.md`，规则集清单、条
 中国域名 `cn` 同样取并集：DustinWin `cn.list` + [blackmatrix7](https://github.com/blackmatrix7/ios_rule_script)
 `ChinaMax_Domain_For_Clash.txt`（GPL-2.0，仅域名）+ [felixonmars/dnsmasq-china-list](https://github.com/felixonmars/dnsmasq-china-list)
 （WTFPL v2）+ MetaCubeX `geolocation-cn`，用来替代原先引用的 Loon/kelee 规则集。
+
+测速相关规则集：
+
+- `domainset/speedtest-servers` —— [SukkaW/speedtest-net-servers](https://github.com/SukkaW/speedtest-net-servers)
+  （MIT，每日采集）的 Ookla 服务器域名约 1800 条；
+- `domainset/speedtest` —— Sukka 的测速域名列表；`domainset/category-speedtest` —— 商业测速站点；
+- `domainset/speedtest-cn` —— 从上面几个里筛出的 `.cn` 站点，另补泰尔网测（=全球网测 cnspeedtest）的
+  下载 CDN `duoweisoft.com`，客户端里应放在测速规则最前面按 DIRECT 处理。
 
 ## 凭据怎么处理
 

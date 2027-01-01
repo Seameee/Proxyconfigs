@@ -11,6 +11,7 @@
 import argparse
 import ipaddress
 from itertools import chain
+import json
 import os
 from pathlib import Path
 import re
@@ -22,9 +23,11 @@ import urllib.request
 
 from sources import (
     CNIP_SOURCES,
+    CN_SPEEDTEST_EXTRA,
     DOMAIN_SOURCES,
     FELIX,
     IP_SOURCES,
+    SPEEDTEST_SERVERS,
     SUKKA_CNIP_SOURCES,
 )
 
@@ -88,6 +91,36 @@ def normalize_dnsmasq(text):
     return out
 
 
+def normalize_ookla_json(text):
+    """SukkaW/speedtest-net-servers 的 servers.json：从 url 字段取真实服务器主机名。
+
+    host 字段有时是 CDN 别名（*.prod.hosts.ooklaserver.net），url 字段里才是 ISP 自己的域。
+    去掉端口，丢弃 IP 字面量。
+    """
+    try:
+        data = json.loads(text)
+    except ValueError as exc:
+        raise SystemExit(f'could not parse ookla servers json: {exc}') from exc
+    seen, out = set(), []
+    for item in data if isinstance(data, list) else []:
+        if not isinstance(item, dict):
+            continue
+        raw = item.get('url') or item.get('host') or ''
+        host = re.sub(r'^[a-zA-Z]+://', '', str(raw)).split('/')[0]
+        host = host.rsplit(':', 1)[0].strip().strip('.').lower()
+        if not host or '.' not in host:
+            continue
+        try:
+            ipaddress.IPv4Address(host)
+            continue
+        except ValueError:
+            pass
+        if host not in seen:
+            seen.add(host)
+            out.append(host)
+    return out
+
+
 def normalize_ip(text):
     seen, out = set(), []
     for raw in text.splitlines():
@@ -135,9 +168,9 @@ def write_list(path, entries):
 
 
 def build_speedtest_cn(output):
-    """从已生成的 speedtest / category-speedtest 里筛出 .cn 域名，供国内测速直连。"""
+    """从已生成的测速类规则集里筛出 .cn 域名，供国内测速直连。"""
     entries, seen = [], set()
-    for name in ('speedtest', 'category-speedtest'):
+    for name in ('speedtest', 'category-speedtest', 'speedtest-servers'):
         path = Path(output) / 'domainset' / f'{name}.txt'
         if not path.exists():
             continue
@@ -146,8 +179,13 @@ def build_speedtest_cn(output):
             if line.endswith('.cn') and line not in seen:
                 seen.add(line)
                 entries.append(line)
+    for extra in CN_SPEEDTEST_EXTRA:
+        line = '+.' + extra
+        if line not in seen:
+            seen.add(line)
+            entries.append(line)
     if not entries:
-        raise SystemExit('speedtest-cn: no .cn entries found in speedtest sets')
+        raise SystemExit('speedtest-cn: no entries found in speedtest sets')
     write_list(f'{output}/domainset/speedtest-cn.txt', entries)
     print(f'  domainset/speedtest-cn.txt: {len(entries)} entries（派生）')
 
@@ -174,7 +212,12 @@ def main():
             entries, seen = [], set()
             for _label, url in entries_src:
                 text = fetch(url)
-                norm = normalize_dnsmasq if url == FELIX else normalizer
+                if url == FELIX:
+                    norm = normalize_dnsmasq
+                elif url == SPEEDTEST_SERVERS:
+                    norm = normalize_ookla_json
+                else:
+                    norm = normalizer
                 for entry in norm(text):
                     if entry not in seen:
                         seen.add(entry)
