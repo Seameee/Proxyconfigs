@@ -74,10 +74,9 @@
 仓库的 `configs/egern/Egern.yaml` 是不含凭据的通用版；自己用的那份在 Sub-Store 的「文件」里
 做成「拉取仓库 Egern.yaml + 本脚本覆盖」两步，仓库改动会自动跟上：
 
-| 步骤 | 说明 |
-|---|---|
-| 1) Script Operator（link） | 内容填 `https://raw.githubusercontent.com/Seameee/Proxyconfigs/refs/heads/main/configs/egern/Egern.yaml`，拉到 YAML 作为 patch 并入 content |
-| 2) Script Operator（link） | `.../substore/scripts/config/inject-egern.js#<encodeURIComponent(JSON)>`，按参数覆盖个人项 |
+`egern` 文件只要一步 Script Operator（link）：`.../substore/scripts/config/inject-egern.js#<参数>`。
+脚本自己拉仓库的 `configs/egern/Egern.yaml`，按参数覆盖个人项后写回文件内容，所以「文件」用普通
+`type: file` 就行（不需要 mihomoConfig/mihomoProfile）。
 
 | 参数 | 覆盖的目标 |
 |---|---|
@@ -89,8 +88,7 @@
 | `modules` / `scriptings` / `widgets` / `mitm` | 整体覆盖同名顶层字段；数组/对象参数写 JSON 字符串（Sub-Store 的 arguments 面板保存 link 参数时会把对象 String() 成 `[object Object]`，脚本也能识别并跳过） |
 
 参数（尤其订阅链接、私有 DoH、MITM CA）只存在于 Sub-Store 的 egern 文件里，不进仓库。
-`egern` 文件本身要 `content` 留空、`sourceType: none`、`type: mihomoProfile`（Sub-Store 只对
-mihomoConfig / mihomoProfile 类型支持「link 拉到的 YAML 作为 patch 并入」）。
+`egern` 文件本身 `content` 留空、`sourceType: none` 即可。
 
 Sub-Store 会缓存 link 拉到的脚本/配置（日志里是「使用缓存: <url>」），改了 GitHub 上的脚本后
 给 URL 加 `?v=N`，或在 `#` 参数里带 `cache=false`，才能绕开旧缓存。
