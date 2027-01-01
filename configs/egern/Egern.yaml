@@ -51,10 +51,6 @@ dns:
     doh.pub:
       - 1.12.12.12
       - 120.53.53.53
-  # 代理 DNS（节点服务器域名解析）：强制直连，对应 mihomo 的 proxy-server-nameserver
-  proxy_nameservers:
-    - https://223.5.5.5/dns-query
-    - https://doh.pub/dns-query
   public_ip_lookup_url: https://cdid.c-ctrip.com/model-poc2/h
 
 policy_groups:
@@ -390,6 +386,12 @@ rules:
         - dest_port:
             match: '443'
       policy: REJECT
+
+  # 屏蔽 STUN
+  - protocol:
+      name: 屏蔽 STUN
+      match: stun
+      policy: REJECT-NO-DROP
 
   - rule_set:
       name: 广告拦截

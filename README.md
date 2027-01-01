@@ -6,7 +6,7 @@
 - `configs/mihomo/` —— mihomo 配置：`mihomo.yaml`（标准内核）与 `mihomo-smart.yaml`（LightGBM smart 内核）
 - `configs/sing-box/` —— sing-box 配置：`config.json`（标准内核）与 `config-smart.json`（MiChongs smart 分支）
 - `configs/shadowrocket/` —— Shadowrocket 配置，同上
-- `configs/egern/` —— Egern 配置：`Egern.yaml`，分组/规则对齐 mihomo，规则用 Egern 原生 `.yaml` 规则集
+- `configs/egern/` —— Egern 配置：`Egern.yaml`（通用版，无凭据/模块/MITM），分组/规则对齐 mihomo，规则用 Egern 原生 `.yaml` 规则集
 - `substore/` —— Sub-Store 脚本与导入模板，含每个脚本的参数说明
 - `rulesets/` —— 规则集流水线：SukkaLab + 第三方列表 → `.mrs` / `.srs` / `.list` / `.yaml`（Egern）
 
@@ -52,7 +52,7 @@
 | sing-box/config.json | 没有 smart/fallback：节点组用 `urltest` | `release/*.srs` | 同上 |
 | sing-box/config-smart.json | MiChongs smart 分支：13 个节点组用 `type: smart`（`use_lightgbm`），1 个 `loadbalance`（节点轮询）、1 个 `urltest`，`selector` 不变 | 同上 | 同上 |
 | Shadowrocket | 没有 smart：节点组用 `url-test` | `release/*.list` | 同上 |
-| Egern | 对齐 **mihomo-smart**：13 个节点筛选组用 `smart`（智能选优）、落地选择 `fallback`、节点轮询 `load_balance`（`round_robin`）、其余 `select`；另加 `PersonalSub` 订阅容器组，再分别带 `flatten` + 同一套 `filter` | `release/*.yaml`（Egern 原生规则集） | 223.5.5.5 + doh.pub（国内）/ 1.1.1.1 + 8.8.8.8（国外） |
+| Egern | 对齐 **mihomo-smart**：13 个节点筛选组用 `smart`（智能选优）、落地选择 `fallback`、节点轮询 `load_balance`（`round_robin`）、其余 `select`；另加 `PersonalSub` 订阅容器组，再分别带 `flatten` + 同一套 `filter` | `release/*.yaml`（Egern 原生规则集） | 223.5.5.5 + doh.pub（国内）/ 1.1.1.1 + 8.8.8.8（国外）；`proxy_nameservers` 不进仓库 |
 
 两份 mihomo 配置都用 YAML 锚点压缩：`&FilterHK` 这类过滤器锚点、`&Select`/`&Auto`/`&Fallback`/
 `&LoadBalance` 组模板，每个组压成一行 `{name: …, <<: *Auto, filter: *FilterHK, …}`。
@@ -173,9 +173,9 @@ Sub-Store →「订阅」→ 左上角 ➕ → 导入本地配置 → 选 `subst
 
 ### Egern
 
-`configs/egern/Egern.yaml` 里订阅地址是占位符 `<SUBSCRIPTION_URL>`，把
-`policy_groups` → `PersonalSub.urls` 换成自己的订阅链接（其余配置不需要改）后导入 Egern。
-MITM / 模块 / 小组件这些 Egern 侧自定义内容没有写进仓库，文件末尾留了注释示例。
+`configs/egern/Egern.yaml` 是无凭据的通用版：订阅地址是占位符 `<SUBSCRIPTION_URL>`，也没有
+MITM / 模块 / 小组件 / `proxy_nameservers`。个人自用的完整版在 Sub-Store 的「文件」里单独维护
+（拉仓库这份配置再叠加个人项），凭据与个人配置不入库。
 
 ## 迁移说明
 
