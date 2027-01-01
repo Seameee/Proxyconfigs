@@ -136,7 +136,8 @@ function egernApply(config, args) {
 const egernArgs = (typeof $arguments === 'object' && $arguments) || {};
 let egernText = '';
 try {
-    const resp = await fetch(EGERN_CONFIG_URL, { headers: { 'User-Agent': 'sub-store' } });
+    // 带个时间戳，绕开 Sub-Store / CDN 对 raw URL 的缓存
+    const resp = await fetch(`${EGERN_CONFIG_URL}?t=${Date.now()}`, { headers: { 'User-Agent': 'sub-store' } });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     egernText = await resp.text();
 } catch (err) {
