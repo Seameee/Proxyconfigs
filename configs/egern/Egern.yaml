@@ -379,83 +379,83 @@ policy_groups:
 rules:
   # 屏蔽 STUN
   - protocol:
-      name: 屏蔽 STUN
+      name: block-stun
       match: stun
       policy: REJECT-NO-DROP
 
   - rule_set:
-      name: 广告拦截
+      name: ads
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/ads.yaml
       policy: REJECT
       update_interval: 43200
   - rule_set:
-      name: AI
+      name: ai
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/ai.yaml
       policy: 人工智能
       update_interval: 43200
   - rule_set:
-      name: 测速 国内
+      name: speedtest-cn
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/speedtest-cn.yaml
       policy: DIRECT
       update_interval: 43200
   - rule_set:
-      name: 测速 国外
+      name: speedtest-intl
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/speedtest-intl.yaml
       policy: 手动选择
       update_interval: 43200
   - domain_keyword:
-      name: 测速关键词
+      name: speedtest-keyword
       match: speedtest
       policy: 手动选择
   - rule_set:
-      name: 国外媒体
+      name: media
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/media.yaml
       policy: 国外媒体
       update_interval: 43200
   - rule_set:
-      name: Emby
+      name: emby
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/emby.yaml
       policy: 国外媒体
       update_interval: 43200
   - rule_set:
-      name: Telegram
+      name: telegram
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/telegram.yaml
       policy: 电报信息
       update_interval: 43200
   - rule_set:
-      name: NodeSeek
+      name: nodeseek
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/nodeseek.yaml
       policy: 德国节点
       update_interval: 43200
   - rule_set:
-      name: 下载
+      name: download
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/download.yaml
       policy: 下载服务
       update_interval: 43200
   - rule_set:
-      name: 苹果中国
+      name: apple-cn
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/apple-cn.yaml
       policy: 苹果服务
       update_interval: 43200
   - rule_set:
-      name: Google
+      name: google
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/google.yaml
       policy: 谷歌服务
       update_interval: 43200
   - rule_set:
-      name: 微软中国
+      name: microsoft-cn
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/microsoft-cn.yaml
       policy: 微软服务
       update_interval: 43200
   - rule_set:
-      name: 代理域名
+      name: proxy
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/proxy.yaml
       policy: 节点选择
       update_interval: 43200
 
   # ── 站点 ──
   - rule_set:
-      name: 欧易 OKX
+      name: okx
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/okx.yaml
       policy: 日本节点
       update_interval: 43200
@@ -465,55 +465,55 @@ rules:
       policy: 美国节点
       update_interval: 43200
   - rule_set:
-      name: TikTok
+      name: tiktok
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/tiktok.yaml
       policy: 日本节点
       update_interval: 43200
   - domain_keyword:
-      name: TokenRhythm
+      name: tokenrhythm
       match: tokenrhythm
       policy: DIRECT
 
   # ── 国内 / 私有域名 ──
   - rule_set:
-      name: 国内域名
+      name: cn
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/cn.yaml
       policy: DIRECT
       update_interval: 43200
   - rule_set:
-      name: 私有域名
+      name: private
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/private.yaml
       policy: DIRECT
       update_interval: 43200
 
   # ── IP 规则（ip/*.yaml 里除 cnip 外都写了 no_resolve: true，等价 mihomo 的 no-resolve） ──
   - rule_set:
-      name: 下载 IP
+      name: download-ip
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/ip/download.yaml
       policy: 下载服务
       update_interval: 43200
   - rule_set:
-      name: Telegram IP
+      name: telegram-ip
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/ip/telegramip.yaml
       policy: 电报信息
       update_interval: 43200
   - rule_set:
-      name: 媒体 IP
+      name: media-ip
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/ip/mediaip.yaml
       policy: 国外媒体
       update_interval: 43200
   - rule_set:
-      name: Google IP
+      name: google-ip
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/ip/google.yaml
       policy: 谷歌服务
       update_interval: 43200
   - rule_set:
-      name: 私有 IP
+      name: private-ip
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/ip/privateip.yaml
       policy: DIRECT
       update_interval: 43200
   - rule_set:
-      name: 中国 IP
+      name: cnip
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/ip/cnip.yaml
       policy: DIRECT
       update_interval: 43200

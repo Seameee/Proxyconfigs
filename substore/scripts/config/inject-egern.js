@@ -100,7 +100,7 @@ function egernApply(config, args) {
     if (directDomains.length && Array.isArray(config.rules)) {
         const rule = {
             and: {
-                name: '自建 DNS 直连',
+                name: 'seaya-dns-direct',
                 match: [
                     { or: { match: directDomains.map((d) => ({ domain: { match: d } })) } },
                     { or: { match: [{ protocol: { match: 'quic' } }, { protocol: { match: 'udp' } }] } },
@@ -108,10 +108,10 @@ function egernApply(config, args) {
                 policy: 'DIRECT',
             },
         };
-        const existing = config.rules.findIndex((r) => r && JSON.stringify(r).includes('自建 DNS 直连'));
+        const existing = config.rules.findIndex((r) => r && JSON.stringify(r).includes('seaya-dns-direct'));
         if (existing >= 0) config.rules.splice(existing, 1);
         config.rules.splice(1, 0, rule);
-        console.log(`[inject-egern] rules ← 自建 DNS 直连（${directDomains.length} 个域名）`);
+        console.log(`[inject-egern] rules ← seaya-dns-direct（${directDomains.length} 个域名）`);
     }
 
     for (const key of ['modules', 'scriptings', 'widgets']) {
