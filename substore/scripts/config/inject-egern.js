@@ -13,14 +13,16 @@
  *   proxy_nameservers    覆盖 dns.proxy_nameservers（仓库配置里没有这一项）
  *   hosts                hosts 映射：JSON 对象，或 "域名=IP,域名=IP"
  *   dns_direct_domains   给这些域名加一条规则：域名匹配且 quic/udp → DIRECT
- *   modules              覆盖 modules（数组）
- *   scriptings           覆盖 scriptings（数组）
- *   widgets              覆盖 widgets（数组）
- *   mitm                 覆盖 mitm（对象，含 ca_p12 / ca_passphrase）
+ *   modules              覆盖 modules（数组，或 JSON 字符串）
+ *   scriptings           覆盖 scriptings（数组，或 JSON 字符串）
+ *   widgets              覆盖 widgets（数组，或 JSON 字符串）
+ *   mitm                 覆盖 mitm（对象，或 JSON 字符串，含 ca_p12 / ca_passphrase）
  *
  * 说明：
  * - 只改这里列出的项，其余（策略组、规则集、规则）完全跟随仓库 Egern.yaml。
  * - 含凭据的参数（订阅链接、私有 DoH、CA）只存在于 Sub-Store 的 egern 文件里，不要提交到仓库。
+ * - Sub-Store 的 arguments 面板保存 link 参数时会把数组/对象 String() 成 `[object Object]`，
+ *   所以数组/对象类参数允许写成 JSON 字符串；写成对象也能用（脚本会识别 `[object Object]` 并跳过）。
  */
 
 function splitList(value) {
@@ -42,7 +44,26 @@ function findGroup(config, name) {
     return null;
 }
 
+function parseJsonValue(value, expectArray) {
+    if (value === undefined || value === null || value === '') return undefined;
+    if (expectArray ? Array.isArray(value) : (typeof value === 'object' && !Array.isArray(value))) return value;
+    if (typeof value === 'string') {
+        const text = value.trim();
+        if (!text || text === '[object Object]') return undefined;
+        try {
+            const parsed = JSON.parse(text);
+            if (expectArray ? Array.isArray(parsed) : (parsed && typeof parsed === 'object' && !Array.isArray(parsed))) return parsed;
+        } catch (e) {
+            console.log(`[inject-egern] 参数不是合法 JSON：${text.slice(0, 40)}…`);
+        }
+    }
+    return undefined;
+}
+
 function parseHosts(value) {
+    if (typeof value === 'string' && /^\s*[{[]/.test(value)) {
+        try { value = JSON.parse(value); } catch (e) { /* 继续按 域名=IP 解析 */ }
+    }
     if (value && typeof value === 'object' && !Array.isArray(value)) return value;
     const out = {};
     for (const pair of splitList(value)) {
@@ -115,14 +136,20 @@ function main(config) {
 
     // 个人自定义内容
     for (const key of ['modules', 'scriptings', 'widgets']) {
-        if (Array.isArray(args[key])) {
-            config[key] = args[key];
-            console.log(`[inject-egern] ${key} ← ${args[key].length} 项`);
+        const list = parseJsonValue(args[key], true);
+        if (list) {
+            config[key] = list;
+            console.log(`[inject-egern] ${key} ← ${list.length} 项`);
+        } else if (args[key]) {
+            console.log(`[inject-egern] ${key} 参数无效，跳过`);
         }
     }
-    if (args.mitm && typeof args.mitm === 'object' && !Array.isArray(args.mitm)) {
-        config.mitm = args.mitm;
+    const mitm = parseJsonValue(args.mitm, false);
+    if (mitm) {
+        config.mitm = mitm;
         console.log('[inject-egern] mitm ← 已覆盖');
+    } else if (args.mitm) {
+        console.log('[inject-egern] mitm 参数无效，跳过');
     }
 
     return config;
