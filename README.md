@@ -71,7 +71,7 @@ Actions 每天跑 `rulesets/scripts/convert.sh`：
 - **mihomo / sing-box**：Sub-Store「文件」→ 导入 `substore/templates/mihomo.file.json` 或 `sing-box.file.json`。mihomo 模板第二步脚本 URL 里的 `<REPLACE_WITH_URLENCODED_SHARE_URL>` 要换成自己订阅链接的 `encodeURIComponent` 结果；sing-box 模板的组合订阅名默认 `personalsub`。
 - **组合订阅**：Sub-Store「订阅」→ 导入 `substore/templates/collection.json`，勾选要合并的订阅。
 - **Shadowrocket**：客户端填 `https://raw.githubusercontent.com/Seameee/Proxyconfigs/refs/heads/main/configs/shadowrocket/Shadowrocket.conf`，之后靠 `update-url` 自更新。
-- **Egern**：`configs/egern/Egern.yaml` 是通用版（占位订阅地址，无 MITM / 模块 / 小组件 / `proxy_nameservers`）。自用版在 Sub-Store「文件」里两步：先拉仓库这份 `Egern.yaml`，再用 `substore/scripts/config/inject-egern.js` 覆盖订阅地址、私有 DoH、`proxy_nameservers`、自建 DNS 直连规则、`modules` / `scriptings` / `widgets` / `mitm`；参数写在脚本 URL 的 `#` 后面，见 `substore/README.md`。
+- **Egern**：`configs/egern/Egern.yaml` 是通用版（占位订阅地址，无 MITM / 模块 / 小组件 / `proxy_nameservers`）。自用版在 Sub-Store「文件」里挂一个脚本操作：`substore/scripts/config/inject-egern.js#<参数>`，脚本自己拉仓库的 `Egern.yaml`，再覆盖订阅地址、私有 DoH、`proxy_nameservers`、自建 DNS 直连规则、`modules` / `scriptings` / `widgets` / `mitm`（见 `substore/README.md`）。
 
 ## 致谢
 

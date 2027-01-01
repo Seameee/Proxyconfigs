@@ -72,11 +72,9 @@
 ## scripts/config/inject-egern.js —— Egern 个人配置覆盖
 
 仓库的 `configs/egern/Egern.yaml` 是不含凭据的通用版；自己用的那份在 Sub-Store 的「文件」里
-做成「拉取仓库 Egern.yaml + 本脚本覆盖」两步，仓库改动会自动跟上：
-
-`egern` 文件只要一步 Script Operator（link）：`.../substore/scripts/config/inject-egern.js#<参数>`。
-脚本自己拉仓库的 `configs/egern/Egern.yaml`，按参数覆盖个人项后写回文件内容，所以「文件」用普通
-`type: file` 就行（不需要 mihomoConfig/mihomoProfile）。
+挂一个 Script Operator（link）：`.../substore/scripts/config/inject-egern.js#<参数>`。脚本自己拉
+仓库的 `configs/egern/Egern.yaml`，按参数覆盖个人项后写回文件内容，仓库改动自动跟上；「文件」用
+普通 `type: file` 就行（不需要 mihomoConfig/mihomoProfile）。
 
 | 参数 | 覆盖的目标 |
 |---|---|
