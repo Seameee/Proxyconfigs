@@ -96,10 +96,16 @@ SUKKA_CNIP_SOURCES = [
 # 纯文本之外还要额外生成的派生规则集，以及其来源说明（README 用）
 DERIVED_SOURCES = {
     'speedtest-cn': '从 speedtest / category-speedtest / speedtest-servers 筛出的 .cn 站点，'
-                    '另加泰尔网测（全球网测）CDN duoweisoft.com',
+                    '另补泰尔网测（全球网测）CDN duoweisoft.com 与几家运营商测速主机',
 }
-# 派生 speedtest-cn 时额外补入的国内测速域（按后缀）
-CN_SPEEDTEST_EXTRA = ['duoweisoft.com']
+# 派生 speedtest-cn 时额外补入的国内测速域（按后缀 / 按精确主机）
+CN_SPEEDTEST_EXTRA = [
+    'duoweisoft.com',          # 泰尔网测（全球网测）下载 CDN
+    'speedtest.jsinfo.net',    # 江苏电信测速
+    'unicomtest.com',          # 联通测速
+    'speedtest.jsqiuying.com',
+]
+CN_SPEEDTEST_EXACT = ['speedtest1.online.sh.cn']
 
 CNIP_LABELS = [D_DUSTIN, 'IPdeny（cn-aggregated v4/v6）',
                'SukkaLab/ruleset.skk.moe china_ip、china_ip_ipv6']

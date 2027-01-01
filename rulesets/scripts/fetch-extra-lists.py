@@ -23,6 +23,7 @@ import urllib.request
 
 from sources import (
     CNIP_SOURCES,
+    CN_SPEEDTEST_EXACT,
     CN_SPEEDTEST_EXTRA,
     DOMAIN_SOURCES,
     FELIX,
@@ -184,6 +185,10 @@ def build_speedtest_cn(output):
         if line not in seen:
             seen.add(line)
             entries.append(line)
+    for host in CN_SPEEDTEST_EXACT:
+        if host not in seen:
+            seen.add(host)
+            entries.append(host)
     if not entries:
         raise SystemExit('speedtest-cn: no entries found in speedtest sets')
     write_list(f'{output}/domainset/speedtest-cn.txt', entries)
