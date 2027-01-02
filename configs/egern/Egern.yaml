@@ -40,10 +40,6 @@ dns:
     - proxy_rule_set:
         match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/cn.yaml
         value: Domestic-DNS
-    # private 多是局域网域名，走系统 DNS（远端 Domestic-DNS 解析不了内网名）
-    - proxy_rule_set:
-        match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/private.yaml
-        value: system
     - domain_wildcard:
         match: '*'
         value: Global-DNS
