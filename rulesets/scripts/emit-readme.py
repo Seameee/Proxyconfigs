@@ -17,12 +17,11 @@ RAW = 'https://raw.githubusercontent.com/Seameee/Proxyconfigs/release'
 FOLDERS = (
     ('domainset', '域名规则', 'domain'),
     ('ip', 'IP 规则', 'ipcidr'),
-    ('non_ip', '非 IP 规则（Sukka 原始分组）', 'domain'),
 )
 
 LICENSE_NOTES = """\
 本分支的产物由 [Seameee/Proxyconfigs](https://github.com/Seameee/Proxyconfigs) 的 `rulesets/` 目录生成，
-该目录整体以 **GPL-3.0** 授权（见主分支 `rulesets/LICENSE`）。上游数据来源与许可：
+该目录整体以 **AGPL-3.0** 授权（见主分支 `rulesets/LICENSE`）。上游数据来源与许可：
 
 | 来源 | 许可 |
 | --- | --- |
@@ -106,8 +105,7 @@ def build_readme(output, built_at):
     lines.append('## 目录')
     lines.append('')
     lines.append('- `domainset/` —— 域名规则集（每个规则集都有 `.mrs` / `.srs` / `.list` / `.yaml` / `.txt`）')
-    lines.append('- `ip/` —— IPv4/IPv6 CIDR 规则集（同样五种产物；`non_ip` 只出 `.srs` / `.list` / `.yaml` / `.txt`）')
-    lines.append('- `non_ip/` —— Sukka 的非 IP 混杂分组')
+    lines.append('- `ip/` —— IPv4/IPv6 CIDR 规则集（同样五种产物）')
     lines.append('- `IPdeny-Copyrights.txt`、`CNIP-Sukka-Attribution.txt` —— 随产物的署名与许可')
     lines.append('')
     for folder, title, _stype in FOLDERS:

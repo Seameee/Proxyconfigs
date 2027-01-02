@@ -21,7 +21,7 @@
 └── rulesets/
     ├── scripts/                     convert.sh 及 fetch / emit 脚本，sources.py 是来源清单
     ├── test-config.yaml
-    └── LICENSE                      GPL-3.0（仅本目录）
+    └── LICENSE                      AGPL-3.0（仅本目录）
 ```
 
 ## 四份配置的关系

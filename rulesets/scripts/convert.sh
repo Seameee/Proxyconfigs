@@ -66,6 +66,8 @@ fi
 # 复制原始文件到输出目录。Sukka 的中国 IP 只作为 cnip 的输入，不单独发布。
 cp -r "$SRC_ROOT/." "$OUTPUT_ROOT"
 rm -f -- "$OUTPUT_ROOT/ip/china_ip."* "$OUTPUT_ROOT/ip/china_ip_ipv6."*
+# non_ip 分组是 Sukka 的原始 Surge 文本，没有可用的产物，不发布
+rm -rf "$OUTPUT_ROOT/non_ip"
 
 # --------------------------------------------- 4. 清洗 Sukka 文本（只写 txt）
 echo "Cleaning Sukka rulesets..."
@@ -116,7 +118,7 @@ python3 "$WORKDIR/scripts/fetch-extra-lists.py" --output "$OUTPUT_ROOT" --sukka-
 
 # ------------------------- 6. 统一生成 .mrs / .srs / .list / .yaml 四种产物
 echo "Building artifacts (.mrs / .srs / .list / .yaml)..."
-for entry in "domainset:domain" "ip:ipcidr" "non_ip:domain"; do
+for entry in "domainset:domain" "ip:ipcidr"; do
     folder="${entry%%:*}"
     stype="${entry##*:}"
     out_dir="$OUTPUT_ROOT/$folder"
