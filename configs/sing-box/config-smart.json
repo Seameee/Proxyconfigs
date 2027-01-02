@@ -31,7 +31,7 @@
       {
         "rule_set": [
           "cn",
-          "private"
+          "speedtest-cn"
         ],
         "server": "cn-dns"
       },
