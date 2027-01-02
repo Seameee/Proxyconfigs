@@ -7,7 +7,7 @@
 ipv6: true
 use_cellular_with_wifi: when_wifi_is_poor
 vif_only: true
-block_quic: false
+block_quic: true
 hijack_dns:
   - '*:53'
 compat_route: false
