@@ -40,6 +40,9 @@ dns:
     - proxy_rule_set:
         match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/cn.yaml
         value: Domestic-DNS
+    - proxy_rule_set:
+        match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/speedtest-cn.yaml
+        value: Domestic-DNS
     - domain_wildcard:
         match: '*'
         value: Global-DNS
