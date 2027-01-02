@@ -382,7 +382,6 @@ rules:
       name: block-stun
       match: stun
       policy: REJECT-NO-DROP
-
   - rule_set:
       name: ads
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/ads.yaml
@@ -393,6 +392,8 @@ rules:
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/ai.yaml
       policy: 人工智能
       update_interval: 43200
+
+  # 测速
   - rule_set:
       name: speedtest-cn
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/speedtest-cn.yaml
@@ -407,53 +408,8 @@ rules:
       name: speedtest-keyword
       match: speedtest
       policy: 手动选择
-  - rule_set:
-      name: media
-      match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/media.yaml
-      policy: 国外媒体
-      update_interval: 43200
-  - rule_set:
-      name: emby
-      match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/emby.yaml
-      policy: 国外媒体
-      update_interval: 43200
-  - rule_set:
-      name: telegram
-      match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/telegram.yaml
-      policy: 电报信息
-      update_interval: 43200
-  - rule_set:
-      name: nodeseek
-      match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/nodeseek.yaml
-      policy: 德国节点
-      update_interval: 43200
-  - rule_set:
-      name: download
-      match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/download.yaml
-      policy: 下载服务
-      update_interval: 43200
-  - rule_set:
-      name: apple-cn
-      match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/apple-cn.yaml
-      policy: 苹果服务
-      update_interval: 43200
-  - rule_set:
-      name: google
-      match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/google.yaml
-      policy: 谷歌服务
-      update_interval: 43200
-  - rule_set:
-      name: microsoft-cn
-      match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/microsoft-cn.yaml
-      policy: 微软服务
-      update_interval: 43200
-  - rule_set:
-      name: proxy
-      match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/proxy.yaml
-      policy: 节点选择
-      update_interval: 43200
 
-  # ── 站点 ──
+  # 站点（小规则集，放前面，避免被大规则集拦截）
   - rule_set:
       name: okx
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/okx.yaml
@@ -469,12 +425,53 @@ rules:
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/tiktok.yaml
       policy: 日本节点
       update_interval: 43200
-  - domain_keyword:
-      name: tokenrhythm
-      match: tokenrhythm
-      policy: DIRECT
+  - rule_set:
+      name: nodeseek
+      match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/nodeseek.yaml
+      policy: 德国节点
+      update_interval: 43200
+  - rule_set:
+      name: emby
+      match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/emby.yaml
+      policy: 国外媒体
+      update_interval: 43200
+  - rule_set:
+      name: telegram
+      match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/telegram.yaml
+      policy: 电报信息
+      update_interval: 43200
+  - rule_set:
+      name: apple-cn
+      match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/apple-cn.yaml
+      policy: 苹果服务
+      update_interval: 43200
+  - rule_set:
+      name: microsoft-cn
+      match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/microsoft-cn.yaml
+      policy: 微软服务
+      update_interval: 43200
+  - rule_set:
+      name: download
+      match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/download.yaml
+      policy: 下载服务
+      update_interval: 43200
 
-  # ── 国内 / 私有域名 ──
+  # 服务与通用域名
+  - rule_set:
+      name: google
+      match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/google.yaml
+      policy: 谷歌服务
+      update_interval: 43200
+  - rule_set:
+      name: media
+      match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/media.yaml
+      policy: 国外媒体
+      update_interval: 43200
+  - rule_set:
+      name: proxy
+      match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/proxy.yaml
+      policy: 节点选择
+      update_interval: 43200
   - rule_set:
       name: cn
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/domainset/cn.yaml
@@ -486,7 +483,7 @@ rules:
       policy: DIRECT
       update_interval: 43200
 
-  # ── IP 规则（ip/*.yaml 里除 cnip 外都写了 no_resolve: true，等价 mihomo 的 no-resolve） ──
+  # IP 规则（ip/*.yaml 里除 cnip 外都写了 no_resolve: true，等价 mihomo 的 no-resolve）
   - rule_set:
       name: download-ip
       match: https://testingcf.jsdelivr.net/gh/Seameee/Proxyconfigs@refs/heads/release/ip/download.yaml
