@@ -95,7 +95,7 @@ sniffer:
 tun:
   enable: true
   stack: mips
-  device: Ethernet 99
+  device: Ethernet99
   auto-route: true
   auto-detect-interface: true
   dns-hijack:
