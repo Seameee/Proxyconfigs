@@ -11,6 +11,9 @@
 │   ├── sing-box/config-smart.json   MiChongs smart 分支
 │   ├── shadowrocket/Shadowrocket.conf
 │   └── egern/Egern.yaml
+├── plugins/
+│   ├── egern-ikuuu/                 Egern 模块：iKuuu 每日签到（含域名同步脚本、测试）
+│   └── egern-opencode-widget/       Egern 模块：OpenCode 用量组件
 ├── substore/
 │   ├── scripts/{naming,routing,config}/
 │   ├── templates/                   mihomo / sing-box 文件模板、组合订阅模板

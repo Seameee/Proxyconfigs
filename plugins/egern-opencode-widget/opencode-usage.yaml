@@ -1,0 +1,38 @@
+name: "OpenCode 用量"
+description: "查看 OpenCode Go 滚动 5 小时、本周和本月用量"
+author: "Seameee"
+homepage: "https://github.com/Seameee/Proxyconfigs/tree/main/plugins/egern-opencode-widget"
+manual: "https://github.com/Seameee/Proxyconfigs/tree/main/plugins/egern-opencode-widget#安装"
+icon: "chart.bar.fill"
+open_url: "https://opencode.ai/console"
+
+env_schema:
+  API_KEY:
+    name: OpenCode API Key
+    description: "仅发送到官方用量接口。请在 Egern 的模块设置中填写。"
+  PLAN:
+    name: 订阅套餐
+    description: "控制组件上的套餐标签。"
+    options:
+      - "Go"
+      - "Go Plus"
+      - "Go Teams"
+    default_value: "Go"
+  THEME:
+    name: 显示主题
+    description: "选择主屏幕小组件的显示版式。"
+    options:
+      - "卡片"
+      - "仪表盘"
+      - "大字"
+      - "清单"
+    default_value: "卡片"
+
+scriptings:
+  - generic:
+      name: "opencode-usage"
+      script_url: "https://raw.githubusercontent.com/Seameee/Proxyconfigs/refs/heads/main/plugins/egern-opencode-widget/opencode-usage.js"
+      timeout: 20
+
+widgets:
+  - name: "opencode-usage"
